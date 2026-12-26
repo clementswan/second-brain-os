@@ -44,7 +44,7 @@ I'd read each folder in number order and follow one saved item through to a deci
 I have five steps on the [closed-loop roadmap](01-philosophy/02-closed-loop.md). I want to build an AI operating system around my own judgment and the context I share with my agents. These are plans.
 
 1. **Continuous learning.** I want to compare what I expected with what happened after 30, 60 and 90 days. I'd use the results to update knowledge and agent rules.
-2. **Outcome and value tracking.** I want project notes and reviews to show revenue, savings, time freed, deals won or milestones reached.
+2. **Outcome and value tracking.** I want to segment revenue, savings, time freed, deals won or milestones reached by project, with an aggregate view as a fallback when individual projects don't have clean numbers or one role spans many projects.
 3. **Automated agent evaluations.** I'd run the same tests before and after a prompt or model change. I'd compare accuracy on filing decisions, voice edits and rule drift.
 4. **Proactive resurfacing.** I want agents to bring up CRM notes before meetings and relevant knowledge or ideas when a project starts or stalls.
 5. **Quarterly "Delete and Redesign" process mining.** I'd check my calendar, inbox and agent logs for work I keep doing by hand. I'd either script the process or drop the step.
