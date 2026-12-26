@@ -30,6 +30,25 @@ Use the company vault as the live system of record. Let employees keep personal 
 
 Connect the owner's personal brain at the executive level. Link to company digests, major decisions and outcomes. Keep the details in the company vault.
 
+## Ongoing Handoffs Between Knowledge Bases
+
+As you add projects and companies, you spend more time tracking down who needs what. Use the same short handoff each time.
+
+Keep the packet short. Summarize the work, link to it and say who owns the next step.
+
+- From the company vault, send the owner a digest in their inbox. List open decisions and anything blocking the work.
+- As an advisor or employee, send finished work or a proposal to the organization's inbox.
+
+Route every Keeper-to-Keeper handoff through the receiving vault's inbox. Before the owner accepts, ask them to open the link and confirm they can take the next step.
+
+Never sync both ways in the background. You could expose private notes or create duplicate files.
+
+Keep one source for each shared fact. If a price, spec or policy changes, update it in one vault. Send a link and a short summary of what changed.
+
+Before a contractor, employee or volunteer loses access, review open commitments, vendor history and pending decisions together. Check that the organization's knowledge base has those records and the next person can find them.
+
+See [Personal vs Company Brains](../01-philosophy/04-personal-vs-company-brains.md) for differing views and the Publish Gate.
+
 ## Spin-Out Checklist
 
 ### Move to the company vault

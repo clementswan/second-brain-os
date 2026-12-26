@@ -38,4 +38,21 @@ I'd give the company Vault Keeper a fiduciary duty to the organization. Its job 
 
 People would still make and approve the decisions. I'd want the keeper to show us what we've neglected while there's time to act.
 
+## Differing views and the Publish Gate
+
+It's normal for the two vaults to disagree. I may want a change for different reasons or on a different schedule.
+
+Say we agreed to keep the current renewal process for a year. I'd suggest a reminder a month before each renewal. That's a small win that could build trust. I'd save the bigger change for next year.
+
+I'd keep one source for shared facts in the organization's knowledge base. That includes dates, budgets, contracts, approved policies and meeting outcomes.
+
+I'd date both notes and keep both views.
+
+- In my vault, I'd link to the current decision. I'd write down what I want to change long term, why I'd wait and which small win I'd try next.
+- In the organization's knowledge base, I'd record what we approved and any open questions or tradeoffs. I'd leave out everyone's private motives.
+
+My position, strategy and timing stay in my vault.
+
+At the **Publish Gate**, I choose what's ready to share and when. Nothing syncs automatically from my vault to the organization's knowledge base.
+
 [Project to Company Graduation](../02-vault-architecture/05-project-to-company-graduation.md) covers when and how I'd move the folder.
