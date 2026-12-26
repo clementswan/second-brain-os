@@ -6,7 +6,7 @@ updated: 2026-12-25
 share: shareable
 ---
 
-# Newsletters — Planned
+# Newsletters - Planned
 
 Stage 1. Save the original message, issue date and linked articles in private storage.
 

@@ -6,7 +6,7 @@ updated: 2026-12-25
 share: shareable
 ---
 
-# Web Pages — Planned
+# Web Pages - Planned
 
 Stage 1. Save the canonical URL, retrieval date, page text and snapshot hash.
 

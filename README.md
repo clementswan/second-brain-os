@@ -1,59 +1,63 @@
 # Second Brain OS
 
-An Obsidian-based second brain and multi-agent operating system built to turn scattered inputs into **decisions and execution**, not just a bigger archive.
+I built this because I want to find what I saved when it's time to make a decision. I use Obsidian and a team of agents to keep the evidence with the work and track what I do next.
 
 ## Why a Second Brain Exists
 
-**There's no point in having a second brain if you don't have a first brain.**
+> "there's no point in having a second brain if you don't have a first brain"
 
-A second brain is not a replacement for your own thinking. Your first brain owns judgment, taste, priorities, relationships, and the final call. The problem is that your first brain is terrible at holding hundreds of half-remembered links, conversations, lessons, and open loops at once—and every unresolved input taxes your attention.
+I can remember that I read something about a problem. Which link was it? Did I agree with it? Did I already discuss it with someone?
 
-The second brain exists to **clear that noise and accelerate the first brain**:
-- It catches every input in one place so you don't burn energy remembering it.
-- It strips away raw clutter while preserving verified evidence and links.
-- It connects new information to what you already know, who you know, and what you're actively building.
-- Most importantly, it puts the right context in front of you at the moment you need to decide what to do next—moving from *understanding what happened* to *deciding and executing faster*.
+I don't want to keep hundreds of links, conversations, lessons and open questions in my head. I still make the call. My judgment, taste, priorities and relationships are mine.
+
+Here's what I want from the second brain.
+
+- I want one place to put whatever comes in so I can get back to work.
+- I want a short version I can check against the original evidence and links.
+- I want to see how it fits with what I know, who I know and what I'm working on.
+- When I'm ready to decide, I want that context in front of me so I can act on it sooner.
 
 ## The Vault Keeper's North Star
 
-The Vault Keeper is not a passive archivist filing notes into a cabinet you never open, and it is not an autonomous agent making decisions for you.
+If I save something and nobody sees it again, what did I get out of filing it? I give the Vault Keeper three jobs.
 
-Its North Star is to **compound your first brain's leverage**:
-1. **Protect your attention:** Maintain One Inbox and Inbox Zero, filter noise with a certainty gate, and ask for your judgment only on real decisions (merges, promotions, ambiguous calls).
-2. **Guarantee trust:** Keep one clean source of truth where raw originals stay intact, every extracted claim is backed by verbatim evidence, and nothing leaks across personal and public boundaries.
-3. **Close the loop:** Ensure that what gets captured actually surfaces—both to you and to every other agent working on your projects—so lessons learned once improve every decision after.
+1. **Protect my attention.** I use One Inbox and Inbox Zero. I set a confidence threshold for routine filing. I review unclear items, merges and promotions.
+2. **Keep the evidence.** I use one vault. I keep the originals intact and require an exact quote for each extracted claim. I keep private material out of the public files.
+3. **Close the loop.** I want the Vault Keeper to bring what I learned back to me and the other agents on a project when it affects the next decision. I'm still working on this.
 
 ## Start here
 
-Read each folder in number order. Follow one saved item from capture to a decision. The owner sets priorities and approves promotions. The Vault Keeper is the only agent that edits the vault. Other agents send private intake notes through `/vault-inbox/`.
+I'd read each folder in number order and follow one saved item through to a decision. I set the priorities and approve promotions. The Vault Keeper is the only agent I let edit the vault. Other agents send private notes through `/vault-inbox/`.
 
-1. Run `python 02-vault-architecture/create-vault.py ../my-vault` from the kit root. Choose a new directory. The [generator](02-vault-architecture/create-vault.py) creates the empty folder layout with a private Start Here note in each folder. Ideas go in `20 Knowledge/Ideas`.
-2. Select blank templates separately from `02-vault-architecture/templates/`. Adapt the [example configuration](02-vault-architecture/config.example.json) and [sharing exclusions](02-vault-architecture/share-deny-list.example.md) in private.
-3. Try the offline example in the X quickstart. Supply your own fetcher, OCR and speech recognition for live capture. The other pipelines in `04-source-pipelines/roadmap/` are plans.
+1. From the kit root, I run `python 02-vault-architecture/create-vault.py ../my-vault` with a new directory as the destination. The [generator](02-vault-architecture/create-vault.py) creates the empty layout and a private Start Here note in each folder. I keep ideas in `20 Knowledge/Ideas`.
+2. I pick the blank templates I need from `02-vault-architecture/templates/` separately. I edit the [example configuration](02-vault-architecture/config.example.json) and [sharing exclusions](02-vault-architecture/share-deny-list.example.md) in private.
+3. I'd try the offline example in the X quickstart first. For live capture, you'll need your own fetcher, OCR and speech recognition. I've put plans for the other pipelines in `04-source-pipelines/roadmap/`.
 
 ## Maturity map
 
-- **Available here.** The kit includes the folder generator, templates, intake and verification scripts, agent instructions and a Voice DNA playbook. Keep personal voice samples private.
-- **In progress.** The daily brief and review routines describe how to bring evidence back to active decisions. You supply the scheduler and approval process.
-- **Planned.** The roadmap covers video, newsletters, web pages and PDFs.
+- **Available here.** I've included the folder generator, templates, intake and verification scripts, agent instructions and a Voice DNA playbook. I keep my voice samples private.
+- **In progress.** I'm working on how to get evidence back into decisions through the daily brief and reviews. I've described the routines here. You'll need to set up scheduling and approvals.
+- **Planned.** I still have video, newsletters, web pages and PDFs on the roadmap.
 
 ### Planned for v2
 
-The [closed-loop roadmap](01-philosophy/02-closed-loop.md) describes five steps from a strong first brain and shared context to a full AI operating system.
+I have five steps on the [closed-loop roadmap](01-philosophy/02-closed-loop.md). I want to build an AI operating system around my own judgment and the context I share with my agents. These are plans.
 
-1. **Continuous learning.** Compare expected and actual decision outcomes at 30, 60 and 90 days. Use results to improve knowledge and agent rules.
-2. **Outcome and value tracking.** Record revenue, savings, time freed, deals or milestones in project notes and reviews.
-3. **Automated agent evaluations.** Compare accuracy on fixed tests for categorization, voice edits and rule drift before and after prompt or model changes.
-4. **Proactive resurfacing.** Automatically show CRM context before meetings and relevant knowledge or ideas when projects start or stall.
-5. **Quarterly “Delete and Redesign” process mining.** Use calendar, inbox and agent logs to find repeated manual steps. Script the full process or remove the step.
+1. **Continuous learning.** I want to compare what I expected with what happened after 30, 60 and 90 days. I'd use the results to update knowledge and agent rules.
+2. **Outcome and value tracking.** I want project notes and reviews to show revenue, savings, time freed, deals won or milestones reached.
+3. **Automated agent evaluations.** I'd run the same tests before and after a prompt or model change. I'd compare accuracy on filing decisions, voice edits and rule drift.
+4. **Proactive resurfacing.** I want agents to bring up CRM notes before meetings and relevant knowledge or ideas when a project starts or stalls.
+5. **Quarterly "Delete and Redesign" process mining.** I'd check my calendar, inbox and agent logs for work I keep doing by hand. I'd either script the process or drop the step.
 
 ## Credits
 
-This agent-assisted adaptation draws on David Allen's Getting Things Done (GTD), Tiago Forte's PARA and Building a Second Brain, Niklas Luhmann's Zettelkasten and Dan Martell's approach to personal and professional CRM.
+I adapted David Allen's Getting Things Done (GTD), Tiago Forte's PARA and Building a Second Brain, Niklas Luhmann's Zettelkasten and Dan Martell's approach to personal and professional CRM for use with agents.
 
 This is an independent, unofficial open-source project and is not affiliated with or endorsed by any of the authors or companies mentioned.
 
 ## Reading order
+
+Here's the order I'd use.
 
 ### `01-philosophy/`
 

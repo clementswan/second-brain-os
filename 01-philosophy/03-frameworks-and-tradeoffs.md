@@ -8,64 +8,64 @@ share: shareable
 
 # Frameworks and tradeoffs
 
-This kit adapts four existing approaches for a vault that agents maintain. One intake process, one editor and owner approval for new knowledge are choices we made for this kit.
+I took parts of four methods and changed how I use them with agents. I want one intake process, one editor and a say in what becomes knowledge. Each promotion needs my approval.
 
 This is an independent, unofficial open-source project and is not affiliated with or endorsed by any of the authors or companies mentioned.
 
-## David Allen — Getting Things Done (GTD)
+## David Allen - Getting Things Done (GTD)
 
-### What we pull
+### What I pull
 
-Capture commitments outside your head. Clarify each item and decide the next action. We apply GTD through One Inbox and an Inbox Zero habit. All channels feed one trusted review process. Zero means each item has a destination, a next action or a named blocker. Work can still be open.
+I get commitments out of my head, clarify what each one means and decide what to do next. I use One Inbox and Inbox Zero across all channels. Everything comes through one review process I trust. Zero means I know where each item goes, what's next or what's blocking it. I can still have open work.
 
-### What we drop or change for AI agents
+### What I drop or change for AI agents
 
-Scripts file routine items. Agents flag exceptions and build action lists from project records. The owner can skip manual sorting and avoid keeping a separate list for every context.
-
-### The tradeoffs
-
-Capture takes seconds. A bad rule can also hide a whole class of requests. Each week, sample filed items and check that commitments appear in the right project log. Correct the rule before the next run.
-
-## Tiago Forte — PARA and Building a Second Brain
-
-### What we pull
-
-Organize by how soon you can act. Projects have a finish line. Areas have standards to maintain. Resources support the work. The Archive holds inactive material.
-
-### What we drop or change for AI agents
-
-Replace ad hoc filing with numbered folders. Split Resources into immutable originals in `10 Sources` and reusable interpretations in `20 Knowledge`. Link to the same original from each project that uses it.
+I let scripts file routine items. Agents flag exceptions and build action lists from project records. I don't have to sort each item or keep a separate list for every context.
 
 ### The tradeoffs
 
-Scripts and agents can predict the destination from the input type. The fixed scheme limits flexibility. A folder change requires a review of script paths, templates and agent rules.
+It takes me seconds to save a request. One bad rule can hide every request of that kind. Each week I sample filed items and check the commitments against the project logs. I fix the rule before the next run.
 
-## Niklas Luhmann — Zettelkasten
+## Tiago Forte - PARA and Building a Second Brain
 
-### What we pull
+### What I pull
 
-Give each idea its own note. Explain how it supports or contradicts another idea. Keep raw evidence separate so a reader can check the claim. A link between two observations can suggest a useful test.
+I organize work by how soon I can act on it. Projects have a finish line. Areas have standards I need to maintain. Resources support the work. I put inactive material in the Archive.
 
-### What we drop or change for AI agents
+### What I drop or change for AI agents
 
-Use generated stable IDs in place of hand-assigned alphanumeric sequences. Agents draft cards, cite exact passages and suggest links. The owner checks the evidence and approves promotion into Knowledge. The Vault Keeper files approved ideas in `20 Knowledge/Ideas`.
-
-### The tradeoffs
-
-Agents can process hundreds of saved items. They can also produce shallow summaries that sound convincing. Hold a draft if its evidence is missing or if it cannot explain the connection.
-
-## Dan Martell — Personal and professional CRM
-
-### What we pull
-
-Keep a record for each person and organization. Include relevant contact details, addresses, stated preferences and a dated history of interactions. Before a meeting, check the last commitment and the project it affects.
-
-### What we drop or change for AI agents
-
-The Vault Keeper maintains private Markdown records from dated intake. This replaces manual data entry in a separate hosted CRM. Link each record to project notes. Ask the owner about uncertain identities before combining records.
+I use numbered folders so I don't have to pick a location each time. I split Resources in two. I keep the original intact in `10 Sources` and my interpretation in `20 Knowledge`. I link each project back to the same original.
 
 ### The tradeoffs
 
-The owner controls the plain text and can follow links directly to the work. There are no built-in email sequences or sales dashboards. Private records need access limits and periodic checks for stale facts.
+Scripts and agents can tell where something goes from the type of input. That limits what I can change on the fly. If I change a folder, I have to check script paths, templates and agent rules.
 
-Continue with the [vault layout](../02-vault-architecture/01-vault-framework.md).
+## Niklas Luhmann - Zettelkasten
+
+### What I pull
+
+I give each idea a note and explain how it supports or contradicts another idea. I keep the raw evidence separate so anyone can check the claim. Sometimes a link between two observations gives me something to test.
+
+### What I drop or change for AI agents
+
+I generate stable IDs instead of assigning letters and numbers by hand. Agents draft cards, quote exact passages and suggest links. I check the evidence and approve what goes into Knowledge. The Vault Keeper files approved ideas in `20 Knowledge/Ideas`.
+
+### The tradeoffs
+
+Agents can go through hundreds of saved items. A summary can sound right and still say little. If I can't find the evidence or the draft doesn't explain the connection, I put it on hold.
+
+## Dan Martell - Personal and professional CRM
+
+### What I pull
+
+I keep a record for each person and organization with relevant contact details, addresses, stated preferences and a dated history of our interactions. Before a meeting I check the last commitment and which project it affects.
+
+### What I drop or change for AI agents
+
+I don't enter the same details by hand in a separate hosted CRM. The Vault Keeper uses dated intake notes to maintain private Markdown records linked to projects. If there's any doubt about who someone is, it has to ask me before combining records.
+
+### The tradeoffs
+
+I control the plain text and can follow a link straight to the work. I don't get built-in email sequences or sales dashboards. I have to limit access and check periodically for details that are out of date.
+
+Here's how I put the four methods together in the [vault layout](../02-vault-architecture/01-vault-framework.md).

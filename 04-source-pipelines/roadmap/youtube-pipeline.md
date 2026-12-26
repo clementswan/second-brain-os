@@ -6,7 +6,7 @@ updated: 2026-12-25
 share: shareable
 ---
 
-# YouTube — Planned
+# YouTube - Planned
 
 Stage 1. Save the video ID, description, captions and timestamped transcript.
 

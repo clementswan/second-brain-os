@@ -52,7 +52,7 @@ A new standard needs the owner's OK. Record it in this list and in the vault's d
 - **Rule:** A project is Close to Done when its brief has 3 or fewer unchecked Done When boxes, or when its lead sets `close_to_done: true` because it is within 2 weeks of its milestone. Each such brief lists the remaining steps in plain words, each with the owner's minutes needed and the lead's days needed ("needs owner" when unknown). The dashboard shows a Close to Done group at the top.
 - **Why:** Finishing beats starting. Surfacing the last few steps, and how much of the owner's time they need, gets projects over the line.
 - **Chosen against:** Sorting by deadline; percent-complete fields; no special group.
-- **Reconsider if:** So many projects qualify that the group stops being useful.
+- **Reconsider if:** The group stops being useful because too many projects qualify.
 
 ## 7. Company records
 

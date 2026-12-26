@@ -18,7 +18,7 @@ Where sources agree or differ: say whether this supports, tightens, or tensions 
 
 ## Connects to
 
-- the topic menu in 20 Knowledge — name the menu this idea belongs on.
+- the topic menu in 20 Knowledge - name the menu this idea belongs on.
 - Related idea, checklist, or tools notes.
 
 <!-- Evergreen ideas live in `20 Knowledge/Ideas` and follow the one-claim format above. Opportunity- or task-like notes belong in the review queue and may also record proposed uses without activating a project. Promoting either into a cluster Knowledge note or a Project still needs the owner's OK. -->

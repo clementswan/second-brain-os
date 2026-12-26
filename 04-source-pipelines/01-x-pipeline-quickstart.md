@@ -10,7 +10,7 @@ share: shareable
 
 Use Python 3.12 and Git. Run these commands from `04-source-pipelines/scripts`. Use an empty test vault first. Keep the run directory private. The core commands use the standard library. Install requirements.txt for time zone data and the optional caption client.
 
-## Stage 1A — supply a fetcher
+## Stage 1A - supply a fetcher
 
 `x-fetch-driver.ts` is a platform-specific reference that requires a connector and its storage service. It is excluded. Plug in your own authorized fetcher. Save UTF-8 JSON in `RUN/raw`. Use decimal string IDs. Keep the original responses unchanged. For a local test, save the following as `12345678.root.json`.
 
@@ -23,7 +23,7 @@ Use Python 3.12 and Git. Run these commands from `04-source-pipelines/scripts`. 
 - Save `ID.linked.json` as rows with url, final_url, status, fetched_at and text or error. Follow links to the primary source. Do not bypass restricted access.
 - Save `ID.media.json` as rows with media_key, local_path, sha256, description, ocr_text and ocr_tool. Run OCR on images. Mark machine readings. For video include a video object with status, route, model, duration_ms and transcript_path. Supply local transcription or use `python x-video-transcript URL --out RUN/media` for matching YouTube captions. This route uses the network. Paid retrieval requires explicit --use-apify. Verify the exact episode for podcasts and obtain the full transcript. Hold missing or short material for review.
 
-## Stage 1B — build and inspect
+## Stage 1B - build and inspect
 
 ```sh
 python x-source-build build --run RUN --vault VAULT

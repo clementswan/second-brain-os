@@ -6,7 +6,7 @@ updated: 2026-12-25
 share: shareable
 ---
 
-# PDFs — Planned
+# PDFs - Planned
 
 Stage 1. Keep the original file, hash, page numbers and OCR for scanned pages.
 
