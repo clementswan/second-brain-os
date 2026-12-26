@@ -64,6 +64,7 @@ Here's the order I'd use.
 - [01-north-star.md](01-philosophy/01-north-star.md)
 - [02-closed-loop.md](01-philosophy/02-closed-loop.md)
 - [03-frameworks-and-tradeoffs.md](01-philosophy/03-frameworks-and-tradeoffs.md)
+- [04-personal-vs-company-brains.md](01-philosophy/04-personal-vs-company-brains.md)
 
 ### `02-vault-architecture/`
 
@@ -71,6 +72,7 @@ Here's the order I'd use.
 - [02-standards.md](02-vault-architecture/02-standards.md)
 - [03-automation-and-paths.md](02-vault-architecture/03-automation-and-paths.md)
 - [04-infrastructure-and-sync.md](02-vault-architecture/04-infrastructure-and-sync.md)
+- [05-project-to-company-graduation.md](02-vault-architecture/05-project-to-company-graduation.md)
 
 ### `03-agent-os/`
 
