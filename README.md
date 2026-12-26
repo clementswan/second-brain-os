@@ -84,6 +84,7 @@ Here's the order I'd use.
 - [06-operational-handoff.md](03-agent-os/06-operational-handoff.md)
 - [07-calendar-integration-rules.md](03-agent-os/07-calendar-integration-rules.md)
 - [08-work-log-template.md](03-agent-os/08-work-log-template.md)
+- [09-bot-backups-refreshes-and-designer.md](03-agent-os/09-bot-backups-refreshes-and-designer.md)
 
 ### `03-agent-os/voice-dna/`
 

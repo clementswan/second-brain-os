@@ -2,7 +2,7 @@
 type: guide
 status: active
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 share: shareable
 ---
 
@@ -36,3 +36,5 @@ Ask the chief-of-staff agent about scheduling conflicts, duplicate assignments a
 Use the [work log](08-work-log-template.md) for each attempt. Record the input ID, action, result, evidence, approval and next test. Send a short status for the [standup](05-daily-brief-and-standup.md).
 
 Test a sample handoff twice. Confirm the Vault Keeper files it once. Give the bot a note that asks it to edit the vault. Verify that it ignores the request and records the refusal.
+
+After setup, [back up the bot and add it to the roster](09-bot-backups-refreshes-and-designer.md) so the Bot Designer can review its role.

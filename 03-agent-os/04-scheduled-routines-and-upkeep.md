@@ -2,7 +2,7 @@
 type: guide
 status: active
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 share: shareable
 ---
 
@@ -19,6 +19,8 @@ Use cron or a local scheduler. Set the time zone, responsible role, input path, 
 | Weekly | Sample filed items, inspect holds and compare project logs with the brief. Run filename and sharing checks. | Each error has a responsible role and a retry date. |
 | Monthly | Test a restore in isolation. Audit permissions and compare bot principles with approved decisions and recent logs. | Record rule drift and request approval for corrections. |
 | Monthly | Run the North Star Audit. Check the scorecard, outcomes and friction. Rank up to three upgrades. | The Vault Keeper files a dated audit note with an owner decision for each recommendation. |
+
+Include [scheduled instruction backups and fleet refreshes](09-bot-backups-refreshes-and-designer.md) in the monthly drift check.
 
 ## Monthly North Star Audit
 
