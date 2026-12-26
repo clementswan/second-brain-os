@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""x-stage2-apply: write the reviewer's Stage 2 judgment into the vault, but only what passes the claim checker.
+
+  x-stage2-apply --input STAGE2.json --manifest RUN/handoff-manifest.json [--vault .] [--date YYYY-MM-DD]
+                 [--report RUN/stage2-apply] [--dry-run]
+
+the reviewer never edits the vault for X intake. It returns one JSON file (schema in
+the Stage 2 judgment guide). This script, run by the operator on the box:
+  1. Sources: writes only the nine judgment fields (front matter + Review Scores) and the empty Stage 2
+     sections (Agent Interpretation, Proposed Reason Saved, Potential Applications, Risks or Disputed Claims,
+     review questions, Relationships). Raw sections, IDs, hashes and states are never touched.
+     decision skip_politics: leave the capture unchanged.
+  2. New ideas: builds 20 Knowledge/Ideas/<title>.md from the Idea format. Never overwrites an existing note.
+  3. Link-only enrichment of existing ideas (source_links + Supporting Sources line). No prose change.
+  4. Menu lines (20 Knowledge/* - Menu.md, existing H2 or "## Reference sources") and backlog options
+     (40 Projects/<project>/Backlog.md under "## Options to Consider"). Duplicates add zero lines.
+Every written note is checked with verify_x_intake_claims.py and every new wikilink must resolve to one
+existing file. A failing item is rolled back and listed with its failures; nothing failing stays written.
+--dry-run does all of that, then restores every file, so the report shows exactly what would pass.
+Writes REPORT.json (with "inventory_status" per post id) and REPORT.md.
+"""
+from __future__ import annotations
+import argparse, datetime, importlib.util, json, re, subprocess, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("vxic", HERE / "verify_x_intake_claims.py")
+V = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(V)
+sys.path.insert(0, str(HERE))
+from kit_config import VAULT, today
+from x_capture import ASK, OPERATOR, QUESTIONS
+from windows_filenames import sanitize_segment  # noqa: E402
+
+FIELDS = ["why_saved_proposed", "why_saved_evidence", "why_saved_confidence", "retention_recommendation", "retention_confidence",
+          "topics_proposed", "projects_proposed", "potential_uses_proposed", "review_priority"]
+SECTIONS = ["Agent Interpretation", "Proposed Reason Saved", "Potential Applications", "Risks or Disputed Claims", QUESTIONS, "Relationships"]
+EMPTY = {"Pending Stage 2.", "- (Stage 2)", "Pending.", ""}
+RETENTION = {"keep_as_source", "promote_to_idea", "link_to_project", "discard_candidate", ASK, "save_for_later"}
+CONF = {"high", "medium", "low", "unknown"}
+DECISIONS = {"skip_politics", "discard_candidate", "keep_as_source", "enrich_existing", "new_idea", "project_option", "hold"}
+WIKI = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
+
+
+MAX_IDEAS_PER_POST = 2  # 2026-12-14: about 1 to 2 real, transferable lessons per post
+PROCESS = re.compile(re.escape(OPERATOR) + r"'?s (synthesis|description)|\bocr\b|machine-read|\bcheck the\b|\bthe root\b|\bstage ?[12]\b|\bmanifest\b|"
+                     r"\bthe (screenshot|post|thread|source|capture) (suggests|describes|says|shows)\b|\bevidence:|\bunverified\b|\bcapture[sd]?\b", re.I)
+STOP = set("a an the and or of to in for on with by from is are can may be it its your you their this that as at than more less not".split())
+
+
+def words(t):
+    return {w for w in re.findall(r"[a-z0-9$%]+", t.lower()) if w not in STOP}
+
+
+def idea_rule_errors(it, title, v):
+    """Idea rules (2026-12-14) that can be checked before writing."""
+    errs = []; take = str(it.get("takeaway", "")); body = str(it.get("body", "")); ev = it.get("evidence") or []
+    if not title: errs.append("no title")
+    if not take.strip(): errs.append("no takeaway")
+    if re.search(r"evidence:|\[\[|\"|\u201c", take, re.I): errs.append("takeaway (bold headline) must hold no Evidence span, quote or link")
+    for m in PROCESS.finditer(body): errs.append("process line in body: " + body[max(0, m.start() - 40): m.end() + 40].strip())
+    if not ev or not all(str(e.get("span", "")).strip() and e.get("source_id") for e in ev): errs.append("evidence[] needs at least one {source_id, span}")
+    if any(re.search(r"\d", str(e.get("span", ""))) for e in ev) and not re.search(r"\d", body):
+        errs.append("the evidence has numbers but the body does not: build the idea around the example and its numbers")
+    tw = words(title)
+    for t in v.titles:
+        ow = words(t)
+        if tw and ow and len(tw & ow) / len(tw | ow) >= 0.6:
+            errs.append(f"same lesson as [[20 Knowledge/Ideas/{t}]]: merge with idea_links"); break
+    return errs
+
+
+class Vault:
+    def __init__(self, root: Path):
+        self.root = root; self.backup = {}; self.created = []; self.removed = {}
+        self.paths = {p.relative_to(root).as_posix()[:-3].lower(): p for p in root.rglob("*.md") if ".git" not in p.parts}
+        self.titles = [p.stem for p in (root / "20 Knowledge/Ideas").glob("*.md")]
+
+    def resolve(self, target: str):
+        t = target.strip().removesuffix(".md").lower()
+        return self.paths.get(t)
+
+    def save(self, p: Path, text: str):
+        if not p.resolve().is_relative_to(self.root):
+            raise ValueError("Write outside the vault")
+        if p not in self.backup and p not in self.created:
+            if p.exists(): self.backup[p] = p.read_bytes().decode("utf-8")
+            else: self.created.append(p)
+        p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes((text).encode("utf-8"))
+        self.paths[p.relative_to(self.root).as_posix()[:-3].lower()] = p
+
+    def remove(self, p: Path):
+        self.removed[p] = p.read_bytes().decode("utf-8"); p.unlink()
+
+    def restore(self, files):
+        for p in files:
+            if p in self.created: p.unlink(missing_ok=True); self.created.remove(p)
+            elif p in self.backup: p.write_bytes((self.backup.pop(p)).encode("utf-8"))
+            if p in self.removed: p.write_bytes((self.removed.pop(p)).encode("utf-8"))
+
+    def restore_all(self):
+        self.restore(list(self.created) + list(self.backup) + list(self.removed))
+
+
+def check_links(v: Vault, text: str):
+    return [m.group(1) for m in WIKI.finditer(text) if not v.resolve(m.group(1))]
+
+
+def verify(v: Vault, paths):
+    vv = V.Vault(v.root); out = []
+    for p in paths:
+        r = V.check_note(vv, p, True)
+        out += [{"note": r["note"], **f} for f in r["failures"]]
+    return out
+
+
+def yaml_val(x):
+    if isinstance(x, list): return "[" + ", ".join(json.dumps(str(i), ensure_ascii=False) for i in x) + "]"
+    return json.dumps(str(x), ensure_ascii=False)
+
+
+def set_fields(text: str, fields: dict):
+    head, sep, body = text[4:].partition("\n---")
+    for k, val in fields.items():
+        line = f"{k}: {yaml_val(val)}"
+        if re.search(rf"^{k}:.*$", head, re.M): head = re.sub(rf"^{k}:.*$", lambda m: line, head, count=1, flags=re.M)
+        else: head += "\n" + line
+    return "---\n" + head + sep + body
+
+
+def set_section(text: str, name: str, content: str, replace_any=False):
+    m = re.search(rf"^## {re.escape(name)}\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not m: return text, "missing"
+    if not replace_any and m.group(1).strip() not in EMPTY: return text, "not_empty"
+    return text[:m.start(1)] + content.strip() + "\n\n" + text[m.end(1):], "ok"
+
+
+def review_scores(f: dict, old: str):
+    keep = [ln for ln in old.splitlines() if ln.startswith(("- Capture completeness", "- User response status"))]
+    add = [f"- Why-saved proposed: {f['why_saved_proposed']}", f"- Why-saved evidence: {f['why_saved_evidence']}",
+           f"- Why-saved confidence: {f['why_saved_confidence']}", f"- Retention recommendation: {f['retention_recommendation']}",
+           f"- Retention confidence: {f['retention_confidence']}", f"- Topics proposed: {', '.join(f['topics_proposed']) or 'none'}",
+           f"- Projects proposed: {', '.join(f['projects_proposed']) or 'none'}", f"- Potential uses proposed: {'; '.join(f['potential_uses_proposed']) or 'none'}",
+           f"- Review priority: {f['review_priority']}"]
+    return "\n".join(keep[:2] + add + keep[2:])
+
+
+def is_untracked(v: Vault, p: Path):
+    r = subprocess.run(["git", "ls-files", "--error-unmatch", p.relative_to(v.root).as_posix()], cwd=v.root, capture_output=True)
+    return r.returncode != 0
+
+
+def norm_fields(f: dict):
+    f = {k: f.get(k, "unknown") for k in FIELDS}
+    for k in ("topics_proposed", "projects_proposed", "potential_uses_proposed"):
+        if not isinstance(f[k], list): f[k] = [] if f[k] in ("unknown", "", None) else [str(f[k])]
+    errs = []
+    if f["retention_recommendation"] not in RETENTION: errs.append(f"retention_recommendation {f['retention_recommendation']!r} not allowed")
+    for k in ("why_saved_confidence", "retention_confidence"):
+        if f[k] not in CONF: errs.append(f"{k} {f[k]!r} not high/medium/low/unknown")
+    return f, errs
+
+
+
+NUMBERED_STEP_RX = re.compile(r"(?:^|\n)\s*(?:step\s*)?([1-9]\d?)[.):/\-]\s+\S", re.I)
+NO_METHOD_CLAIM_RX = re.compile(r"\b(?:no\s+method|sample\s+only|no\s+workflow|no\s+production\s+method|no\s+steps)\b", re.I)
+
+
+def quoted_has_numbered_steps(note_text: str) -> bool:
+    """True when the Source note's Quoted Material section contains numbered steps or a multi-item step list."""
+    m = re.search(r"^## Quoted Material\s*\n(.*?)(?=^## |\Z)", note_text, re.M | re.S)
+    if not m:
+        return False
+    quoted = m.group(1)
+    if quoted.strip() in ("", "Not present."):
+        return False
+    steps = NUMBERED_STEP_RX.findall(quoted)
+    return len(set(steps)) >= 2
+
+
+def quoted_method_conflict(note_text: str, s: dict) -> str | None:
+    """Block under-70% review/hold/discard summaries claiming 'no method'/'sample only' when Quoted Material has numbered steps."""
+    if not quoted_has_numbered_steps(note_text):
+        return None
+    dec = s.get("decision")
+    cert = s.get("certainty")
+    fields = s.get("fields") or {}
+    is_under_70_review = (
+        (isinstance(cert, (int, float)) and cert < 70)
+        or dec in ("hold", "discard_candidate")
+        or fields.get("retention_recommendation") == ASK
+    )
+    if not is_under_70_review:
+        return None
+    secs = s.get("sections") or {}
+    texts = [
+        str(s.get("reason", "")),
+        str(s.get("certainty_reason", "")),
+        str(secs.get("Agent Interpretation", "")),
+        str(secs.get("Proposed Reason Saved", "")),
+        str(secs.get(QUESTIONS, "")),
+    ]
+    joined = "\n".join(texts)
+    m = NO_METHOD_CLAIM_RX.search(joined)
+    if m:
+        return f"quoted_material_has_numbered_steps: summary claims {m.group(0)!r} despite numbered steps in Quoted Material"
+    return None
+
+
+def apply(data: dict, manifest: dict, v: Vault, date: str):
+    rep = {"sources": [], "ideas_new": [], "ideas_linked": [], "menu": [], "backlog": [], "proposals_not_written": [], "failures": [], "inventory_status": {}}
+    man = {n["id"]: n for n in manifest.get("notes", []) if "note" in n}
+    idx = {k: v.root / n["note"] for k, n in man.items()}
+    for p in v.root.glob("10 Sources/X/*.md"):  # any saved X source can be cited, not only this batch
+        m = re.search(r"x-(\d{8,})\.md$", p.name)
+        if m: idx.setdefault("x:" + m.group(1), p)
+    def src_link(sid):
+        p = idx.get(sid) or v.resolve(sid)
+        return f"[[{p.relative_to(v.root).as_posix()[:-3]}|{sid}]]" if p and p.exists() else None
+    def write_ideas(items, last):
+      retry = []
+      for it in items:
+        title = sanitize_segment(str(it.get("title", "")).strip()).strip(" .")
+        dest = v.root / "20 Knowledge/Ideas" / (title + ".md"); errs = idea_rule_errors(it, title, v)
+        if dest.exists(): errs.append("an idea with this title exists; send as idea_links instead")
+        sids = list(dict.fromkeys(list(it.get("source_ids", [])) + [e.get("source_id") for e in it.get("evidence", []) if e.get("source_id")]))
+        links = {x: src_link(x) for x in sids}
+        if not links or None in links.values(): errs.append("source_ids missing or not a saved source")
+        first = sids[0] if sids else ""
+        if per_source.get(first, 0) >= MAX_IDEAS_PER_POST: errs.append(f"over the cap: at most {MAX_IDEAS_PER_POST} new ideas per post; merge or use idea_links")
+        connects = [str(c) for c in it.get("connects_to", [])]
+        bad = check_links(v, "\n".join(connects) + "\n" + str(it.get("body", "")))
+        if bad: errs.append("unresolved links: " + "; ".join(bad[:5]))
+        if errs:
+            if not last and len(errs) == 1 and errs[0].startswith("unresolved links"): retry.append(it); continue
+            rep["failures"].append({"item": "idea: " + title, "why": errs}); continue
+        topic = re.sub(r"[^a-z0-9]+", "-", str(it.get("topic", "unknown")).lower()).strip("-") or "unknown"
+        fm = ["---", "type: idea", "status: draft", f"created: {date}", f"updated: {date}", f"topic: {topic}", "source_links:"] + [f'  - "{l}"' for l in links.values()] + ["---", ""]
+        ev = []
+        for e in it.get("evidence", []):
+            span = str(e.get("span", "")).strip().replace('"', "\u201d")
+            ev.append(f'- Evidence: "{span}" {links[e["source_id"]]}' + (" (machine-read from image, may contain errors)" if e.get("machine_read") else ""))
+        body = [f"# {title}", "", f"**{str(it.get('takeaway', '')).strip().strip('*').strip()}**", "", str(it.get("body", "")).strip(), "",
+                "## Evidence", ""] + ev + ["", "## Supporting Sources", "", f"{len(links)} distinct source{'s' if len(links) != 1 else ''}.", ""] + [f"- {l}" for l in links.values()] + ["", "## Connects to", ""] + connects + [""]
+        v.save(dest, "\n".join(fm + body))
+        fails = verify(v, [dest])
+        if fails: v.restore([dest]); rep["failures"].append({"item": "idea: " + title, "checker": fails})
+        else:
+            rep["ideas_new"].append(str(dest.relative_to(v.root))); per_source[first] = per_source.get(first, 0) + 1
+            v.titles.append(title)
+      return retry
+    per_source = {}  # the cap counts ideas already created today from the same post, across runs
+    for q in (v.root / "20 Knowledge/Ideas").glob("*.md"):
+        head = q.read_text(encoding="utf-8", errors="replace")[:4000].split("\n---", 1)[0]
+        if re.search(rf"^created:\s*{re.escape(date)}\s*$", head, re.M):
+            m = re.search(r"x-(\d{8,})\|", head)
+            if m: per_source["x:" + m.group(1)] = per_source.get("x:" + m.group(1), 0) + 1
+    pending = data.get("new_ideas", [])
+    for last in (False, False, True):
+        pending = write_ideas(pending, last)
+        if not pending: break
+    for s in data.get("sources", []):
+        sid = s.get("id", ""); pid = sid.removeprefix("x:"); n = man.get(sid)
+        if not n: rep["failures"].append({"item": sid, "why": "id not in the Stage 1 manifest"}); continue
+        p = v.root / n["note"]; idx[sid] = p
+        dec = s.get("decision")
+        if dec not in DECISIONS: rep["failures"].append({"item": sid, "why": f"unknown decision {dec!r}"}); rep["inventory_status"][pid] = "review: Stage 2 decision invalid"; continue
+        if dec == "skip_politics":
+            rep["sources"].append({"id": sid, "decision": dec, "written": False}); rep["inventory_status"][pid] = f"skipped {date} (politics)"; continue
+        if p.exists():
+            q_err = quoted_method_conflict(p.read_bytes().decode("utf-8"), s)
+            if q_err:
+                rep["failures"].append({"item": sid, "note": n["note"], "why": [q_err]})
+                rep["inventory_status"][pid] = "review: Stage 2 missed numbered steps in Quoted Material"; continue
+        if dec == "hold" or not n.get("ready_for_stage2"):  # a held Source stays as captured; nothing of Stage 2 is written
+            why = ", ".join(n.get("blocking_flags", [])) or re.sub(r"^" + re.escape(OPERATOR) + r"'s synthesis:\s*", "", str(s.get("reason", "held"))).split(". ")[0][:120]
+            rep["sources"].append({"id": sid, "decision": "hold", "written": False, "why": why})
+            rep["inventory_status"][pid] = "review: " + why; continue
+        f, errs = norm_fields(s.get("fields") or {})
+        t = p.read_bytes().decode("utf-8")
+        t = set_fields(t, f)
+        m = re.search(r"^## Review Scores\s*\n(.*?)(?=^## )", t, re.M | re.S)
+        if m: t, _ = set_section(t, "Review Scores", review_scores(f, m.group(1)), replace_any=True)
+        secs = s.get("sections") or {}
+        for name in SECTIONS:
+            if name in secs and str(secs[name]).strip():
+                t, st = set_section(t, name, str(secs[name]))
+                if st != "ok": errs.append(f"section {name}: {st}")
+        bad = check_links(v, "\n".join(str(x) for x in secs.values()))
+        if bad: errs.append("unresolved links: " + "; ".join(bad[:5]))
+        v.save(p, t)
+        fails = verify(v, [p])
+        if errs or fails:
+            v.restore([p]); rep["failures"].append({"item": sid, "note": n["note"], "why": errs, "checker": fails})
+            rep["inventory_status"][pid] = "review: Stage 2 failed the claim checker (Source saved as captured)"
+        else:
+            rep["sources"].append({"id": sid, "decision": dec, "written": True, "note": n["note"]})
+            rep["inventory_status"][pid] = f"filed {date}" if dec != "discard_candidate" and dec != "hold" else ("review: discard candidate" if dec == "discard_candidate" else "review: " + str(s.get("reason", "held"))[:120])
+    for it in data.get("idea_links", []):
+        p = v.resolve(str(it.get("idea", ""))); l = src_link(it.get("source_id", ""))
+        if not p or not l or "20 Knowledge/Ideas/" not in p.as_posix(): rep["failures"].append({"item": f"link {it}", "why": "idea or source not found"}); continue
+        t = p.read_bytes().decode("utf-8")
+        if f"x-{it['source_id'].removeprefix('x:')}" in t: rep["ideas_linked"].append({"idea": p.relative_to(v.root).as_posix(), "added": False}); continue
+        head, sep, body = t[4:].partition("\n---")
+        if re.search(r"^source_links:\s*\[\]\s*$", head, re.M): head = re.sub(r"^source_links:\s*\[\]\s*$", f'source_links:\n  - "{l}"', head, flags=re.M)
+        elif re.search(r"^source_links:\s*$", head, re.M): head = re.sub(r"^(source_links:\s*\n(?:\s+-.*\n?)*)", lambda m: m.group(1).rstrip("\n") + f'\n  - "{l}"\n', head, count=1, flags=re.M)
+        else: head += f'\nsource_links:\n  - "{l}"'
+        head = re.sub(r"^updated:.*$", f"updated: {date}", head, flags=re.M)
+        t2 = "---\n" + head.rstrip("\n") + sep + body
+        m = re.search(r"^## Supporting Sources\s*\n(.*?)(?=^## |\Z)", t2, re.M | re.S)
+        if m: t2 = t2[:m.end(1)].rstrip("\n") + f"\n- {l}\n\n" + t2[m.end(1):]
+        v.save(p, t2); rep["ideas_linked"].append({"idea": p.relative_to(v.root).as_posix(), "added": True, "source": it["source_id"]})
+    def insert_line(rel, heading, line, kind, create_heading=False):
+        p = v.resolve(rel); errs = []
+        if not p: errs.append("destination not found")
+        elif kind == "menu" and not (p.relative_to(v.root).as_posix().startswith("20 Knowledge/") and p.name.endswith(" - Menu.md")): errs.append("not a topic menu")
+        elif kind == "backlog" and not (p.relative_to(v.root).as_posix().startswith("40 Projects/") and p.name == "Backlog.md"): errs.append("not a project backlog")
+        if not str(line).startswith("- "): errs.append("line must start with '- '")
+        bad = check_links(v, str(line))
+        if bad: errs.append("unresolved links: " + "; ".join(bad))
+        if errs: rep["failures"].append({"item": f"{kind}: {rel}", "line": str(line)[:200], "why": errs}); return
+        t = p.read_bytes().decode("utf-8")
+        tgts = [m.group(1).strip().lower() for m in WIKI.finditer(line)]
+        m = re.search(rf"^{re.escape(heading)}\s*\n(.*?)(?=^#{{1,2}} |\Z)", t, re.M | re.S)
+        if not m and create_heading: t = t.rstrip("\n") + f"\n\n{heading}\n\n"; m = re.search(rf"^{re.escape(heading)}\s*\n(.*?)(?=^#{{1,2}} |\Z)", t, re.M | re.S)
+        if not m: rep["failures"].append({"item": f"{kind}: {rel}", "why": f"heading {heading!r} missing"}); return
+        if line.strip() in t or (tgts and all(f"[[{x}" in m.group(1).lower() for x in tgts[:1])):
+            rep[kind].append({"dest": rel, "added": False, "why": "duplicate"}); return
+        blk = m.group(1).rstrip("\n")
+        t2 = t[:m.start(1)] + (blk + "\n" if blk.strip() else "\n") + line.rstrip() + "\n\n" + t[m.end(1):].lstrip("\n")
+        before = len(verify(v, [p])) if kind == "backlog" else 0
+        v.save(p, t2)
+        if kind == "backlog" and len(verify(v, [p])) > before:
+            v.restore([p]); rep["failures"].append({"item": f"backlog: {rel}", "line": line[:200], "checker": "new claim-checker failure"}); return
+        rep[kind].append({"dest": rel, "added": True, "line": line})
+    for it in data.get("menu_inserts", []):
+        h = it.get("heading", "## Reference sources")
+        insert_line(it.get("menu", ""), h, str(it.get("line", "")), "menu", create_heading=(h == "## Reference sources"))
+    for it in data.get("backlog_options", []):
+        rel = str(it.get("project", "")).rstrip("/") + "/Backlog"
+        insert_line(rel, "## Options to Consider", str(it.get("line", "")), "backlog")
+    for k in ("incubator", "questions", "notes_for_" + OPERATOR.lower()):
+        if data.get(k): rep["proposals_not_written"].append({k: data[k]})
+    return rep
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--input", required=True); ap.add_argument("--manifest", required=True); ap.add_argument("--vault", default=str(VAULT))
+    ap.add_argument("--date", default=today().isoformat()); ap.add_argument("--report"); ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args(argv)
+    try: data = json.loads(Path(a.input).read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError) as e: print(f"bad Stage 2 input: {e}", file=sys.stderr); return 2
+    for item in data.get("sources", []):
+        score = item.get("certainty")
+        if item.get("decision") != "hold" and (type(score) not in (float, int) or not 70 <= score <= 100):
+            print("Owner review required. Use hold for uncertain items.")
+            return 2
+    v = Vault(Path(a.vault).resolve())
+    manifest = json.loads(Path(a.manifest).read_text(encoding="utf-8-sig"))
+    for row in manifest["notes"]:
+        if "note" in row and not (v.root / row["note"]).resolve().is_relative_to(v.root / "10 Sources/X"):
+            raise ValueError("Expected an X source inside the vault")
+    try:
+        rep = apply(data, manifest, v, a.date)
+    finally:
+        if a.dry_run:
+            v.restore_all()
+    rep["dry_run"] = a.dry_run
+
+    summ = {k: (len(rep[k]) if isinstance(rep[k], list) else len(rep[k])) for k in ("sources", "ideas_new", "ideas_linked", "menu", "backlog", "failures")}
+    if a.report:
+        Path(a.report + ".json").write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+        md = ["# Stage 2 apply report", "", "Dry run: nothing kept." if a.dry_run else "Applied.", "", "Counts: " + json.dumps(summ), "", "## Failures (not written)", ""]
+        for f in rep["failures"]:
+            md.append(f"- **{f.get('item')}**: {f.get('why', '')}")
+            for c in f.get("checker", []) if isinstance(f.get("checker"), list) else []: md.append(f"  - {c['kind']}: {c['text'][:160]}")
+        Path(a.report + ".md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print(json.dumps(summ))
+    return 1 if rep["failures"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

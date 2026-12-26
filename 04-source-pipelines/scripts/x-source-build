@@ -1,0 +1,617 @@
+#!/usr/bin/env python3
+"""x-source-build: Stage 1 of X intake. Deterministic. No AI rewriting of source text.
+
+The operator runs this after saving raw X API responses, fetched pages and media to a run folder.
+It builds the Source note skeleton (every Source.md front matter field, every section), copies raw text
+VERBATIM into the raw sections, computes hashes, and writes a handoff manifest for the reviewer (Stage 2).
+
+  x-source-build build --run RUN_DIR [--vault .] [--out "10 Sources/X"] [--captured-at YYYY-MM-DD]
+                       [--batch-id ID] [--ids ID,ID] [--dry-run]
+  x-source-build check NOTE.md [NOTE.md ...]      completion-gate check (fields, sections, hashes, links, filename)
+
+Run folder (all JSON written by the capture step, never edited by a model):
+  RUN_DIR/raw/ID.root.json      verbatim getPostsByIds response (data, includes) for the bookmarked post
+  RUN_DIR/raw/ID.thread.json    optional: list of verbatim searchPostsAll responses (conversation_id:ID)
+  RUN_DIR/raw/ID.replies.json   optional: top responses (searchPostsAll conversation_id:ID, relevancy); chosen reply_ids may come from here
+  RUN_DIR/raw/ID.linked.json    optional: [{url, final_url, status, fetched_at, text, error, paywalled}]
+  RUN_DIR/raw/ID.media.json     optional: [{media_key, local_path, sha256, description, description_model,
+                                 video: {youtube_url, route, route_source_url, model, transcript_path,
+                                         duration_ms, status}}]
+  RUN_DIR/raw/ID.decision.json  optional: {semantic_primary_source_id, reason, reply_ids}
+Unknown values are written as the word unknown, never guessed.
+"""
+from __future__ import annotations
+import argparse, hashlib, html, json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from kit_config import VAULT, today
+from x_capture import capture_view, checked_refs, unfinished, unresolved_links, ASK, OPERATOR, QUESTIONS, YT_RX, linked_sources, media_keys, outside
+from windows_filenames import sanitize_segment, is_external_runtime  # noqa: E402
+
+SECTIONS = ["Source Information", "Original Source Text", "Author Thread", "Significant Replies", "Quoted Material",
+            "Linked Sources", "Linked Source Text", "Media References", "Media Transcript", "Relationships",
+            "Review Scores", "Agent Interpretation", "Proposed Reason Saved", "Potential Applications",
+            "Risks or Disputed Claims", QUESTIONS, "User Response", "Learning Update"]
+BLOCKING = {"parent_not_fetched", "thread_incomplete", "missing_media", "unresolved_links","linked_text_truncated", "article_body_missing", "linked_fetch_failed", "linked_not_fetched", "link_fetch_hold", "video_needs_review", "thread_suspected_not_queried",
+            "youtube_not_transcribed", "ref_thread_not_queried", "thread_not_queried",
+            "podcast_youtube_not_checked"}
+# 2026-12-22: podcast / episode links. Look for the same episode on YouTube and pull its transcript.
+# (platform, regex on the URL, kind). kind "episode" = one episode; "show" = a whole show (no single episode to match);
+# "maybe" = an episode only when the page metadata says so (checked by podcast-youtube).
+PODCAST_RULES = [
+    ("spotify", re.compile(r"^https?://(?:open|podcasters)\.spotify\.com/(?:intl-[a-z-]+/)?(?:embed/)?episode/([A-Za-z0-9]+)", re.I), "episode"),
+    ("spotify", re.compile(r"^https?://open\.spotify\.com/(?:intl-[a-z-]+/)?show/([A-Za-z0-9]+)", re.I), "show"),
+    ("spotify", re.compile(r"^https?://spotify\.link/[A-Za-z0-9]+", re.I), "maybe"),
+    ("apple_podcasts", re.compile(r"^https?://podcasts\.apple\.com/(?:[a-z]{2}/)?podcast/[^?#]*\bid\d+[^#]*[?&]i=\d+", re.I), "episode"),
+    ("apple_podcasts", re.compile(r"^https?://podcasts\.apple\.com/(?:[a-z]{2}/)?podcast/[^?#]*\bid\d+", re.I), "show"),
+    ("overcast", re.compile(r"^https?://(?:www\.)?overcast\.fm/\+[A-Za-z0-9_-]+", re.I), "episode"),
+    ("overcast", re.compile(r"^https?://(?:www\.)?overcast\.fm/itunes\d+", re.I), "show"),
+    ("pocket_casts", re.compile(r"^https?://(?:www\.)?pca\.st/(?:episode/)?[A-Za-z0-9_-]+", re.I), "episode"),
+    ("pocket_casts", re.compile(r"^https?://(?:play\.)?pocketcasts\.com/podcast/[^?#]+/[^/?#]+", re.I), "episode"),
+    ("pocket_casts", re.compile(r"^https?://(?:play\.)?pocketcasts\.com/podcast/[^/?#]+/?$", re.I), "show"),
+    ("castro", re.compile(r"^https?://(?:www\.)?castro\.fm/episode/[A-Za-z0-9_-]+", re.I), "episode"),
+    ("castbox", re.compile(r"^https?://(?:www\.)?castbox\.fm/(?:episode|ep)/[^?#]+", re.I), "episode"),
+    ("podbean", re.compile(r"^https?://[a-z0-9-]+\.podbean\.com/e/[^/?#]+", re.I), "episode"),
+    ("transistor", re.compile(r"^https?://share\.transistor\.fm/s/[A-Za-z0-9]+", re.I), "episode"),
+    ("transistor", re.compile(r"^https?://[a-z0-9-]+\.transistor\.fm/episodes/[^/?#]+", re.I), "episode"),
+    ("buzzsprout", re.compile(r"^https?://(?:www\.)?buzzsprout\.com/\d+/(?:episodes/)?\d+[^/?#]*", re.I), "episode"),
+    ("buzzsprout", re.compile(r"^https?://[a-z0-9-]+\.buzzsprout\.com/(?:episodes/)?\d+[^/?#]*", re.I), "episode"),
+    ("substack", re.compile(r"^https?://[a-z0-9-]+\.substack\.com/podcast/episode/[^/?#]+", re.I), "episode"),
+    ("substack", re.compile(r"^https?://[a-z0-9-]+\.substack\.com/p/[^/?#]+", re.I), "maybe"),  # kept only when the saved page is a podcast episode
+]
+TEXT_URL_RX = re.compile(r"https?://[^\s<>\"')\]]+")
+
+
+def podcast_link(u):
+    """{platform, kind, key} when u is a podcast or episode link, else None. key = the URL without tracking query
+    (Apple keeps ?i=, which names the episode)."""
+    u = (u or "").strip().rstrip(".,;")
+    for platform, rx, kind in PODCAST_RULES:
+        m = rx.match(u)
+        if m:
+            key = u.split("#")[0]
+            if platform != "apple_podcasts": key = key.split("?")[0]
+            else:
+                base, _, q = key.partition("?")
+                i = re.search(r"(?:^|&)i=(\d+)", q)
+                key = base + (f"?i={i.group(1)}" if i else "")
+            return {"platform": platform, "kind": kind, "key": _norm_key(key)}
+    return None
+
+
+def substack_podcast_page(text):
+    """A saved Substack /p/ page is a podcast episode when it shows the podcast player or audio."""
+    return bool(re.search(r"podcast-player|/podcast/episode/|\bListen now\b|audio_url|\bpodcast episode\b", text or "", re.I))
+
+
+def _norm_key(key):
+    """Lowercase the scheme and host only; episode ids in the path (Overcast +AbC, Pocket Casts) are case-sensitive."""
+    key = key.rstrip("/")
+    m = re.match(r"^(https?://)([^/]+)(.*)$", key, re.I)
+    return (m.group(1).lower() + m.group(2).lower() + m.group(3)) if m else key
+
+
+def post_urls(s):
+    """Every URL a post carries: entity expanded / unwound URLs plus plain URLs written in its text."""
+    nts = (s.get("note_tweet") or s.get("note_post") or {})
+    out = []
+    for u in ((s.get("entities") or {}).get("urls") or []) + ((nts.get("entities") or {}).get("urls") or []):
+        for k in ("unwound_url", "expanded_url"):
+            if u.get(k): out.append(u[k])
+    out += [m.group(0) for m in TEXT_URL_RX.finditer(nts.get("text") or s.get("text") or "")]
+    return out
+
+FNAME = re.compile(r"^\d{4}-\d{2}-\d{2} - .+ - x-\d+\.md$")
+WIKI = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
+FENCE = "\x60\x60\x60\x60"
+
+
+def safe_title(title: str) -> str:
+    """'#' in a filename breaks wiki links, which read it as a heading anchor. '#5' becomes 'No. 5'; any other '#' is dropped."""
+    t = re.sub(r"#\s*(?=\d)", "No. ", title)
+    t = t.replace("#", "")
+    return re.sub(r"\s+", " ", t).strip(" .-")
+
+
+def fence_for(t: str) -> str:
+    """A fence longer than any backtick run inside t, so raw text that itself contains code fences stays inside its raw section."""
+    runs = [len(m) for m in re.findall(r"\x60+", t)]
+    return "\x60" * max(4, (max(runs) + 1) if runs else 4)
+
+
+def youtube_id(u):
+    m = YT_RX.search(u or ""); return m.group(1) if m else None
+
+
+def post_refs(p: dict):
+    return (p.get("referenced_tweets") or []) + (p.get("referenced_posts") or [])
+
+
+def collect_refs(root: dict, posts: dict, max_depth: int = 3):
+    """2026-12-20: every post the bookmarked post quotes or replies to, plus the replied_to ancestors of those
+    (parent chain, up to max_depth). Returns [(type, id, post or None)]. A post that is not in posts comes back with None."""
+    out, seen, todo = [], {root["id"]}, [(root, 0)]
+    while todo:
+        cur, d = todo.pop(0)
+        for r in post_refs(cur):
+            t, i = r.get("type"), r.get("id")
+            if t not in ("quoted", "replied_to") or not i or i in seen: continue
+            if cur is not root and (t != "replied_to" or d >= max_depth): continue
+            seen.add(i)
+            parent = posts.get(i)
+            if parent and not any(parent.get(field) for field in ("text", "note_tweet", "note_post", "article", "attachments")):
+                parent = None
+            out.append((t, i, parent))
+            if i in posts: todo.append((posts[i], d + 1))
+    return out
+
+
+def chain_posts(anchor_id: str, author_id, cands, anchor_conv=None, cap: int = 25, quotes: bool = False):
+    """Same-author posts that continue anchor_id: each replies to the anchor or to an earlier kept post. A post with
+    no reference data is kept only when its conversation_id is the anchor's conversation (or the anchor id)."""
+    cands = sorted({p["id"]: p for p in cands if p.get("author_id") == author_id and p["id"] != anchor_id}.values(), key=lambda p: p.get("created_at", ""))
+    chain, kept, changed = {anchor_id}, [], True
+    while changed:
+        changed = False
+        for p in cands:
+            if p["id"] in chain: continue
+            rt = [r.get("id") for r in post_refs(p) if r.get("type") in (("replied_to", "quoted") if quotes else ("replied_to",))]
+            if (not rt and p.get("conversation_id") in (anchor_id, anchor_conv) and p.get("conversation_id") is not None) or (rt and any(x in chain for x in rt)):
+                chain.add(p["id"]); kept.append(p); changed = True
+    return sorted(kept, key=lambda p: p.get("created_at", ""))[:cap]
+
+
+def sha(s: str) -> str: return hashlib.sha256(s.encode("utf-8")).hexdigest()
+def nrm(s: str) -> str: return re.sub(r"\s+", " ", s).strip().lower()
+def q(v) -> str: return json.dumps(v, ensure_ascii=False)
+def full_text(p: dict) -> str:
+    nt = p.get("note_tweet") or p.get("note_post") or {}
+    return html.unescape(nt.get("text") or p.get("text") or "")  # the X API HTML-escapes & < >; undo that, nothing else
+def load(path: Path, default=None):
+    return json.loads(path.read_text(encoding="utf-8-sig")) if path.exists() else default
+
+
+def template_keys(vault: Path):
+    template = vault / "99 System/Templates/Source.md"
+    if not template.exists():
+        template = HERE.parents[1] / "02-vault-architecture/templates/Source.md"
+    t = template.read_text(encoding="utf-8-sig")
+    fm = t.split("\n---", 1)[0]
+    return [m.group(1) for m in re.finditer(r"^([A-Za-z0-9_]+):", fm, re.M)]
+
+
+def index_posts(resp: dict):
+    posts, users, media = {}, {}, {}
+    for p in resp.get("data") or []: posts[p["id"]] = p
+    inc = resp.get("includes") or {}
+    for p in (inc.get("tweets") or []) + (inc.get("posts") or []): posts.setdefault(p["id"], p)
+    for u in inc.get("users") or []: users[u["id"]] = u
+    for m in inc.get("media") or []: media[m["media_key"]] = m
+    return posts, users, media
+
+
+def who(users, p):
+    u = users.get(p.get("author_id"))
+    return f"{u.get('name', 'unknown')} (@{u['username']})" if u and u.get("username") else "unknown"
+
+
+def post_url(users, p):
+    u = users.get(p.get("author_id"))
+    return p.get("url") or (f"https://x.com/{u['username']}/status/{p['id']}" if u and u.get("username") else "unknown")
+
+
+def handle(users, p):
+    u = users.get(p.get("author_id")); return u.get("username") if u else None
+
+
+def build_one(rid: str, run: Path, vault: Path, out: Path, captured: str, batch: str, keys, dry: bool):
+    raw = run / "raw"
+    get, conflicts = capture_view(raw, rid, load, load(run / "fulltext-evidence.json", []))
+    root_resp = get(raw / f"{rid}.root.json")
+    if not root_resp or not root_resp.get("data"):
+        return None, {"id": f"x:{rid}", "error": "root post missing or not returned (deleted, private or API refused)"}
+    posts, users, mediaidx = index_posts(root_resp)
+    for extra in (get(raw / f"{rid}.refs.json", []) or []):  # extra posts fetched by exact ID (quoted, replied-to)
+        p2, u2, m2 = index_posts(extra)
+        posts.update(p2)
+        users.update(u2); mediaidx.update(m2)
+    refthread_path = raw / f"{rid}.refthread.json"
+    ref_pages = get(refthread_path, []) or []
+    refthread_cands = []
+    for extra in ref_pages:  # 2026-12-20: threads written by the authors of quoted / replied-to posts
+        p2, u2, m2 = index_posts(extra)
+        for k, v in p2.items(): posts.setdefault(k, v)
+        users.update(u2); mediaidx.update(m2); refthread_cands += list(p2.values())
+    for extra in (get(raw / f"{rid}.thread.json", []) or []) + (get(raw / f"{rid}.replies.json", []) or []):  # authors and media of thread / reply posts (names, photos of a chosen reply)
+        _p, u2, m2 = index_posts(extra)
+        for k, v in u2.items(): users.setdefault(k, v)
+        for k, v in m2.items(): mediaidx.setdefault(k, v)
+    root = posts[rid]
+    flags = ["evidence_conflict"] if conflicts else []
+    author = who(users, root); uname = handle(users, root)
+    url = root.get("url") or (f"https://x.com/{uname}/status/{rid}" if uname else "unknown")
+    text = full_text(root)
+    created = root.get("created_at") or "unknown"
+    day = created[:10] if created != "unknown" else captured
+    refs = {r["type"]: r["id"] for r in (root.get("referenced_tweets") or root.get("referenced_posts") or [])}
+    # thread
+    thread_posts = []
+    # 2026-12-22 (Batch 3 review, #5 and #17): X search pages are newest first, so a link of the author's chain can sit only in
+    # includes.posts (the post a returned reply answers), and a later page can sit in a second entry. Read data and includes of
+    # every saved thread page, and of the top responses, as candidates; the reply chain below keeps only the author's own thread.
+    thread_cands = []
+    for resp in (get(raw / f"{rid}.thread.json", []) or []) + (get(raw / f"{rid}.replies.json", []) or []):
+        thread_cands += list(resp.get("data") or [])
+        inc_ = resp.get("includes") or {}
+        thread_cands += list(inc_.get("tweets") or []) + list(inc_.get("posts") or [])
+    for p in thread_cands:
+            if p["id"] == rid or p.get("author_id") != root.get("author_id"): continue
+            cid = p.get("conversation_id")
+            # 2026-12-20: X often leaves conversation_id out of timeline and lookup results. Such a post is a
+            # candidate and is kept below only if its reply chain leads back to the root.
+            if cid in (rid, root.get("conversation_id"), None):
+                thread_posts.append(p)
+    thread_posts = sorted({p["id"]: p for p in thread_posts}.values(), key=lambda p: p.get("created_at", ""))
+    # keep only the author's own reply chain (each post replies to the root or to an earlier kept post);
+    # the author's replies to other people are not the thread. Posts with no reference data are kept as before,
+    # except posts without a conversation_id, which need the chain to prove they belong to this thread.
+    # Repeat until nothing new joins, so a chain saved out of order is still followed.
+    chain = {rid}; kept_ids = set(); changed = True
+    while changed:
+        changed = False
+        for p in thread_posts:
+            if p["id"] in kept_ids: continue
+            rt = [r.get("id") for r in (p.get("referenced_tweets") or p.get("referenced_posts") or []) if r.get("type") == "replied_to"]
+            if (not rt and p.get("conversation_id") == rid) or (rt and rt[0] in chain):
+                chain.add(p["id"]); kept_ids.add(p["id"]); changed = True
+    thread_posts = [p for p in thread_posts if p["id"] in kept_ids][:25]
+    thread_known = (raw / f"{rid}.thread.json").exists()
+    rm = root.get("public_metrics") or {}
+    if not thread_known and ("reply_count" not in rm or (rm.get("reply_count") or 0) > 0):
+        flags.append("thread_not_queried")  # 2026-12-20: a post with replies always gets its author thread queried
+    if not thread_known and re.search(r"\U0001f9f5|\b1/\d*\b|\bthread\b|\(\d+/\d+\)|\u2193", text, re.I):
+        flags.append("thread_suspected_not_queried")
+    # every quoted / replied-to post (and the parent chain above a replied-to post), each with its author's own thread
+    ref_list = collect_refs(root, posts)
+    checked = checked_refs(ref_pages, ref_list)
+    if any(unfinished(rid, get(raw / f"{rid}.thread.json", []) or [], ref_pages, ref_list)):
+        flags.append("thread_incomplete")
+    ref_threads = {}
+    for _t, i2, qp in ref_list:
+        if qp is None:
+            flags.append("parent_not_fetched")
+            continue
+        ref_threads[i2] = chain_posts(i2, qp.get("author_id"), refthread_cands, qp.get("conversation_id"), quotes=True)  # an author who quotes their own post to continue it counts
+        if i2 not in checked: flags.append("ref_thread_not_queried")
+    ref_posts = [qp for _t, _i, qp in ref_list if qp]
+    ref_thread_posts = [p for lst in ref_threads.values() for p in lst]
+    # linked / article
+    linked = get(raw / f"{rid}.linked.json", []) or []
+    x_posts = linked_sources(linked, mediaidx, users)
+    art, art_owner, art_author = root.get("article"), rid, author
+    qid0 = refs.get("quoted")
+    if not art and qid0 in posts and posts[qid0].get("article"):
+        art, art_owner, art_author = posts[qid0]["article"], qid0, who(users, posts[qid0])
+    art_text = ""
+    if art:
+        for k in ("plain_text", "text", "content", "body"):
+            if isinstance(art.get(k), str) and art.get(k).strip(): art_text = art[k]; break
+        if not art_text: flags.append("article_body_missing")
+    art_code = []
+    if art:
+        for c in ((art.get("entities") or {}).get("code") or []):
+            art_code.append((c.get("code") if isinstance(c, dict) else str(c)) or "")
+    for l in linked:
+        if l.get("truncated"): flags.append("linked_text_truncated")
+        if l.get("link_fetch_hold"): flags.append("link_fetch_hold")
+        if not (l.get("text") or "").strip(): flags.append("linked_fetch_failed")
+        elif len(l["text"].strip()) < 500: flags.append("linked_text_thin")
+    ext, seen_u = [], set()
+    yts = {}  # YouTube video id -> (url, post that carries it); YouTube links go to the transcript route, not the page fetch
+    # 2026-12-22 (Batch 3 #10): the author's own replies and chosen significant replies saved in the top responses
+    # are scanned for YouTube and podcast links too (other people's replies are not: they can link unrelated videos).
+    _sig = set((get(raw / f"{rid}.decision.json", {}) or {}).get("reply_ids") or [])
+    top_ids = {p["id"] for page in get(raw / f"{rid}.replies.json", []) for p in page.get("data") or []}
+    reply_srcs = [rp for rp in thread_cands if rp["id"] in _sig or
+                  (rp.get("author_id") == root.get("author_id") and
+                   (rp["id"] in top_ids or rp.get("conversation_id") == rid or any(r.get("type") == "replied_to" for r in post_refs(rp))))]
+    link_srcs = [root] + thread_posts + ref_posts + ref_thread_posts + reply_srcs + x_posts
+    if unresolved_links(link_srcs, linked, {rid, *[p["id"] for p in ref_posts]}):
+        flags.append("unresolved_links")
+    for src in link_srcs:
+        nts = (src.get("note_tweet") or src.get("note_post") or {})
+        for u in ((src.get("entities") or {}).get("urls") or []) + ((nts.get("entities") or {}).get("urls") or []):
+            ex = u.get("unwound_url") or u.get("expanded_url") or ""
+            vid = youtube_id(ex) or youtube_id(u.get("expanded_url") or "")
+            if vid: continue
+            if ex and outside(ex) and ex not in seen_u:
+                seen_u.add(ex); ext.append((u.get("url"), ex))
+        candidates = post_urls(src) + [full_text(src)]
+        candidates += [l.get("final_url") for l in linked if l.get("url") in candidates]
+        for candidate in candidates:
+            for m in YT_RX.finditer(candidate or ""):
+                yts.setdefault(m[1], (m[0], src))
+    have = {x for l in linked for x in (l.get("url"), l.get("final_url")) if x}
+    for tco, ex in ext:
+        if ex not in have: flags.append("linked_not_fetched")
+    # media
+    mdecl = {m["media_key"]: m for m in (get(raw / f"{rid}.media.json", []) or [])}
+    keys_here, key_owner = [], {}
+    for src in link_srcs:  # 2026-12-20: photos and videos of quoted / replied-to posts and their threads too
+        for mk in media_keys(src):
+            keys_here.append(mk); key_owner.setdefault(mk, src)
+    qid = refs.get("quoted")
+    def provenance(src):
+        if src is root: return ""
+        diff = src.get("author_id") != root.get("author_id")
+        return f" | from post x:{src['id']} by {who(users, src)}" + (" [DIFFERENT AUTHOR from the bookmarked post]" if diff else " [same author]")
+    media_lines, transcript_blocks = [], []
+    for mk in dict.fromkeys(keys_here):
+        m, d = mediaidx.get(mk, {}), mdecl.get(mk, {})
+        if not m.get("type"): flags.append("missing_media")
+        kind = m.get("type", "unknown")
+        remote = m.get("url") or max((v for v in m.get("variants") or [] if v.get("bit_rate")), key=lambda v: v["bit_rate"], default={}).get("url", "unknown")
+        line = f"- {mk} | {kind} | remote: {remote} | saved file: {d.get('local_path', 'not saved')} | sha256: {d.get('sha256', 'unknown')}" + provenance(key_owner[mk])
+        if kind == "photo":
+            if (d.get("ocr_text") or "").strip():  # Stage 1 OCR (tesseract): raw, machine-read, labeled; Stage 2 must mark it as machine-read
+                line += f"\n  - Machine-read text from this image is saved under Media Transcript ({d.get('ocr_tool', 'tesseract')})."
+                transcript_blocks.append(f"Machine-read text from image (OCR, may contain errors). Media {mk}{provenance(key_owner[mk]).replace(' | from post', '. From post')}. Tool: {d.get('ocr_tool', 'tesseract')}. Image sha256: {d.get('sha256', 'unknown')}.\n\n{fence_for(d['ocr_text'].strip())}text\n{d['ocr_text'].strip()}\n{fence_for(d['ocr_text'].strip())}")
+            if d.get("description"):
+                line += f"\n  - {OPERATOR}'s description (model: {d.get('description_model', 'unknown')}, unverified): {d['description']}"
+            else:
+                line += "\n  - Not described yet."; flags.append("media_undescribed")
+        elif kind == "animated_gif":  # an X GIF is a silent loop: nothing to transcribe
+            line += "\n  - Animated GIF (no audio). No transcript needed."
+        else:
+            v = d.get("video") or {}
+            tp = v.get("transcript_path")
+            line += f"\n  - Transcript route: {v.get('route', 'none')} | source: {v.get('route_source_url', 'unknown')} | model: {v.get('model', 'none')}"
+            if v.get("status") == "silent_no_speech":
+                line += f"\n  - No speech. Inspect frames/{mk}_sheet.jpg for an unverified description."
+                flags.append("video_no_speech")
+            elif tp and Path(tp).exists():
+                t = Path(tp).read_text(encoding="utf-8")
+                if str(v.get("route", "")).startswith("local"):
+                    dur_s = v.get("duration_ms", m.get("duration_ms"))
+                    vad_note = f" ({v.get('vad_retry_note') or 'VAD-off retry recovered speech'})" if v.get("vad_retry_recovered") else ""
+                    lab = (f"Machine-read transcript of video (speech-to-text, may contain errors). Media {mk}"
+                           + (f", {round(dur_s/1000)} s" if isinstance(dur_s, (int, float)) else "")
+                           + f". Tool: {v.get('model', 'faster-whisper')}, run locally{vad_note}.")
+                    transcript_blocks.append(f"{lab}\n\n{fence_for(t.strip())}text\n{t.strip()}\n{fence_for(t.strip())}")
+                    if (d.get("endcard_ocr_text") or "").strip():
+                        line += f"\n  - Machine-read text from video end-card frames saved under Media Transcript ({d.get('endcard_ocr_tool', 'tesseract')})."
+                        ec_t = d["endcard_ocr_text"].strip()
+                        transcript_blocks.append(f"Machine-read text from video end-card frames (OCR, may contain errors). Media {mk}. Tool: {d.get('endcard_ocr_tool', 'tesseract')}.\n\n{fence_for(ec_t)}text\n{ec_t}\n{fence_for(ec_t)}")
+                    if not t.strip(): flags.append("video_no_speech")
+                else:
+                    transcript_blocks.append(f"Video {mk}. Route: {v.get('route')}. Source: {v.get('route_source_url')}. Model: {v.get('model', 'none')}.\n\n{fence_for(t.strip())}text\n{t.strip()}\n{fence_for(t.strip())}")
+                if len(t) < 5000: flags.append("transcript_short")
+            else:
+                dur = v.get("duration_ms", m.get("duration_ms"))
+                if dur is None or dur > 300000: flags.append("video_needs_review"); line += "\n  - Not transcribed. Transcribe locally with faster-whisper (x-fetch-driver transcribe), any length."
+                else: flags.append("video_gemini_eligible"); line += "\n  - Not transcribed. Transcribe locally with faster-whisper (x-fetch-driver transcribe), any length."
+        media_lines.append(line)
+    # YouTube links found in the post, its thread, quoted / replied-to posts and their threads (2026-12-20)
+    ytrows = {r.get("video_id"): r for r in (get(raw / f"{rid}.youtube.json", []) or []) if r.get("video_id")}
+    for m_ in mdecl.values():  # older route: the transcript was recorded in ID.media.json
+        v_ = m_.get("video") or {}; yv = youtube_id(v_.get("youtube_url"))
+        if yv and v_.get("transcript_path") and yv not in ytrows: ytrows[yv] = {"video_id": yv, "url": v_["youtube_url"], "transcript_path": v_["transcript_path"], "route": v_.get("route"), "route_source_url": v_.get("route_source_url"), "model": v_.get("model")}
+    yt_lsrc = []
+    rendered = set()
+    for vid, (yurl, ysrc) in yts.items():
+        row = ytrows.get(vid) or {}; tp = row.get("transcript_path")
+        where = "the bookmarked post" if ysrc is root else f"post x:{ysrc['id']} by {who(users, ysrc)}" + (" [DIFFERENT AUTHOR from the bookmarked post]" if ysrc.get("author_id") != root.get("author_id") else " [same author]")
+        if tp and Path(tp).exists():
+            t = Path(tp).read_text(encoding="utf-8")
+            rendered.add(vid)
+            transcript_blocks.append(f"YouTube transcript for {yurl} (video {vid}), linked in {where}. Route: {row.get('route', 'unknown')}. Source: {row.get('route_source_url', yurl)}. Model: {row.get('model', 'none')}.\n\n{fence_for(t.strip())}text\n{t.strip()}\n{fence_for(t.strip())}")
+            yt_lsrc.append(f"- {yurl} | YouTube video {vid}, linked in {where} | transcript saved under Media Transcript")
+            if len(t) < 5000: flags.append("transcript_short")
+        elif row:
+            flags.append("video_needs_review"); yt_lsrc.append(f"- {yurl} | YouTube video {vid}, linked in {where} | transcript route status: {row.get('status', 'needs_review')}")
+        else:
+            flags.append("youtube_not_transcribed"); yt_lsrc.append(f"- {yurl} | YouTube video {vid}, linked in {where} | NOT TRANSCRIBED yet (run x-fetch-driver youtube --run RUN)")
+    # 2026-12-22: podcast / episode links. Look for the same episode on YouTube and save its transcript.
+    pc_links, pc_seen = [], set()
+    linked_final, linked_rows = {}, {}
+    for l_ in linked:
+        if l_.get("final_url"): linked_final[l_.get("url")] = l_["final_url"]
+        for k_ in (l_.get("url"), l_.get("final_url")):
+            if k_: linked_rows[k_.split("?")[0].rstrip("/").lower()] = l_
+    for src in link_srcs:
+        for u in post_urls(src):
+            pc = podcast_link(u)
+            if not pc:
+                fin = linked_final.get(u) or next((v for k, v in linked_final.items() if k and k.rstrip("/") == u.rstrip("/")), "")
+                pc = podcast_link(fin)
+            if pc and pc["platform"] == "substack" and pc["kind"] == "maybe":
+                lr = linked_rows.get(pc["key"])
+                if lr is None or not substack_podcast_page(lr.get("text") or ""): continue
+                pc = {**pc, "kind": "episode"}
+            if pc and pc["key"] not in pc_seen:
+                pc_seen.add(pc["key"]); pc_links.append((pc, src))
+    pc_rows = {r.get("podcast_key"): r for r in (get(raw / f"{rid}.youtube.json", []) or []) if r.get("podcast_key")}
+    for pc, psrc in pc_links:
+        row = pc_rows.get(pc["key"])
+        where = "the bookmarked post" if psrc is root else f"post x:{psrc['id']} by {who(users, psrc)}" + (" [DIFFERENT AUTHOR from the bookmarked post]" if psrc.get("author_id") != root.get("author_id") else " [same author]")
+        label = f"{pc['platform'].replace('_', ' ')} {'show' if pc['kind'] == 'show' else 'episode'} link {pc['key']}"
+        if not row:
+            flags.append("podcast_youtube_not_checked")
+            yt_lsrc.append(f"- {label}, linked in {where} | YouTube version NOT CHECKED yet (run x-fetch-driver podcast-youtube --run RUN)")
+            continue
+        ep = f"\"{row.get('episode_title')}\"" + (f" on {row['show']}" if row.get("show") else "") if row.get("episode_title") else "episode title unknown"
+        if row.get("status") == "transcribed" and row.get("transcript_path") and Path(row["transcript_path"]).exists():
+            t = Path(row["transcript_path"]).read_text(encoding="utf-8")
+            yurl, vid = row.get("url"), row.get("video_id")
+            if vid not in rendered:
+                rendered.add(vid)
+                transcript_blocks.append(f"YouTube transcript for {yurl} (video {vid}), the same episode as the {label}, linked in {where}. Episode: {ep}. Match: {row.get('match_note', 'unknown')}. Route: {row.get('route', 'unknown')}. Source: {row.get('route_source_url', yurl)}. Model: {row.get('model', 'none')}.\n\n{fence_for(t.strip())}text\n{t.strip()}\n{fence_for(t.strip())}")
+            yt_lsrc.append(f"- {yurl} | YouTube video {vid}, the same episode as the {label} ({ep}), linked in {where} | transcript saved under Media Transcript")
+            if len(t) < 5000: flags.append("transcript_short")
+        elif row.get("status") == "no_youtube_version":
+            yt_lsrc.append(f"- {label} ({ep}), linked in {where} | no YouTube version found: {row.get('match_note', 'unknown')}")
+        else:
+            flags.append("video_needs_review")
+            yt_lsrc.append(f"- {label} ({ep}), linked in {where} | YouTube lookup status: {row.get('status', 'needs_review')} ({row.get('match_note', 'unknown')})")
+    # semantic primary
+    dec = get(raw / f"{rid}.decision.json", {}) or {}
+    bare = len(re.sub(r"https?://\S+", "", text).strip()) < 40
+    if dec.get("semantic_primary_source_id"):
+        sp, why = dec["semantic_primary_source_id"], dec.get("reason", "unknown")
+    elif art: sp, why = f"x:{art_owner}", f"default rule: x:{art_owner} carries an X Article" + ("" if art_owner == rid else " (quoted by the bookmarked post)")
+    elif linked and bare: sp, why = "web:" + sha(linked[0].get("final_url") or linked[0]["url"])[:12], "default rule: post is a teaser for a linked page"
+    elif qid and bare: sp, why = f"x:{qid}", "default rule: post has almost no text of its own; the quoted post carries the content"
+    elif thread_posts: sp, why = f"x:{rid}", "default rule: same-author thread continues the root"
+    else: sp, why = f"x:{rid}", "default rule: the post text is the substance"
+    ptype = "article" if art else "thread" if thread_posts else "quote" if qid else "post"
+    # raw sections (verbatim)
+    quoted_parts = []
+    direct = {r.get("id") for r in post_refs(root)}
+    for rtype, rid2, qp in ref_list:
+        rlabel = ("Quoted post" if rtype == "quoted" else "Replied-to post" if rid2 in direct else "Parent post above the replied-to post")
+        if qp:
+            diff = qp.get("author_id") != root.get("author_id")
+            tag = f"DIFFERENT AUTHOR from the bookmarked post ({author})" if diff else "same author as the bookmarked post"
+            quoted_parts.append(f"{rlabel} by {who(users, qp)} [{tag}], id x:{rid2}, url {post_url(users, qp)}, created {qp.get('created_at', 'unknown')}\n\n{full_text(qp)}")
+            tps = ref_threads.get(rid2) or []
+            if tps:
+                quoted_parts.append(f"Thread by {who(users, qp)} continuing x:{rid2} [{tag}], {len(tps)} more post(s):\n\n" + "\n\n".join(
+                    f"Post {i+2} of that thread, id x:{p['id']}, created {p.get('created_at', 'unknown')}\n\n{full_text(p)}" for i, p in enumerate(tps)))
+            elif rid2 in checked:
+                quoted_parts.append(f"Thread by {who(users, qp)} continuing x:{rid2} [{tag}]: queried, no same-author continuation found.")
+            else:
+                quoted_parts.append(f"Thread by {who(users, qp)} continuing x:{rid2} [{tag}]: NOT QUERIED yet (run the ref-thread fetch before Stage 2).")
+        else:
+            quoted_parts.append(f"{rlabel} x:{rid2} was not returned by the API. unknown"); flags.append("quoted_post_missing")
+    quoted_md = "\n\n".join(quoted_parts) or "Not present."
+    thread_md = ("\n\n".join(f"Post {i+2}, id x:{p['id']}, created {p.get('created_at', 'unknown')}\n\n{full_text(p)}" for i, p in enumerate(thread_posts))
+                 if thread_posts else ("Not queried." if not thread_known else "Queried. No same-author continuation found."))
+    rep_ids = set(dec.get("reply_ids") or [])
+    reps = list({p["id"]: p for resp in (get(raw / f"{rid}.thread.json", []) or []) + (get(raw / f"{rid}.replies.json", []) or []) for p in (resp.get("data") or []) if p["id"] in rep_ids}.values())  # one entry per reply id, even when it sits in thread.json and replies.json
+    reply_md = "\n\n".join(f"Reply by {who(users, p)}, id x:{p['id']}\n\n{full_text(p)}" for p in reps) or "Not queried. Reply piles are not retrieved by default."
+    ltxt, lsrc = [], []
+    if art_text: ltxt.append(f"X Article by {art_author} (x:{art_owner}): {art.get('title', 'unknown')}\n\n{fence_for(art_text.strip())}text\n{art_text.strip()}\n{fence_for(art_text.strip())}")
+    if art_code:  # 2026-12-20: X stores prompt and code blocks outside plain_text, in article.entities.code
+        parts = [f"X Article code blocks (x:{art_owner}). The article text above leaves these out; X saves them separately."]
+        for i, c in enumerate(art_code):
+            head = f"Code block {i+1} of {len(art_code)} in the article"
+            if c.strip():
+                parts.append(f"{head}:\n\n{fence_for(c.strip())}text\n{c.strip()}\n{fence_for(c.strip())}")
+            else:
+                parts.append(f"{head}: empty in X's article data.")
+        ltxt.append("\n\n".join(parts))
+    for l in linked:
+        lsrc.append(f"- {l.get('url')} -> {l.get('final_url', 'unknown')} | status {l.get('status', 'unknown')} | fetched {l.get('fetched_at', 'unknown')}" + (" | PAYWALLED" if l.get("paywalled") else "") + (f" | error: {l['error']}" if l.get("error") else ""))
+        if l.get("x_post") or l.get("post"):
+            ltxt.append(f"Linked X post{provenance(l.get('x_post') or l['post'])}")
+        if (l.get("text") or "").strip(): ltxt.append(f"Page {l.get('final_url') or l.get('url')}, fetched {l.get('fetched_at', 'unknown')}\n\n{fence_for(l['text'].strip())}text\n{l['text'].strip()}\n{fence_for(l['text'].strip())}")
+    for tco, ex in ext:
+        lsrc.append(f"- {tco} -> {ex} | " + ("fetched, see Linked Source Text" if ex in have else "NOT FETCHED yet (The operator must fetch before Stage 2)"))
+    if art and art_text: lsrc.append(f"- X Article on x:{art_owner}: title {art.get('title', 'unknown')}. Body saved under Linked Source Text.")
+    if art and not art_text: lsrc.append(f"- X Article on x:{art_owner}: title {art.get('title', 'unknown')}. Body NOT returned by the API. The operator must fetch it before Stage 2.")
+    lsrc += yt_lsrc
+    if not lsrc: lsrc = ["- No external link, X Article or document in the saved post."]
+    # title and filename
+    first = next((ln for ln in re.sub(r"^(@\w+\s+)+", "", re.sub(r"https?://\S+", "", text)).splitlines() if ln.strip()), "")
+    title = re.sub(r"\s+", " ", first).strip()[:70].rsplit(" ", 1)[0] if len(first) > 70 else re.sub(r"\s+", " ", first).strip()
+    if art and art.get("title") and len(title) < 25: title = re.sub(r"\s+", " ", art["title"]).strip()[:70]  # a bare link post: the X Article title says more
+    title = sanitize_segment(title).strip(" .-") or f"X post by {uname or 'unknown'}"
+    title = safe_title(title) or f"X post by {uname or 'unknown'}"
+    fname = f"{day} - {title} - x-{rid}.md"
+    ex = sha(text.strip()); ch = sha(nrm(text))
+    conf = "low" if {"article_body_missing", "quoted_post_missing"} & set(flags) else "medium" if flags else "high"
+    fm = {"id": f"x:{rid}", "type": "source", "source_type": "x", "platform": "X", "platform_content_id": rid, "root_source_id": f"x:{rid}",
+          "primary_content_type": ptype, "semantic_primary_source_id": sp, "canonical_url": url, "author": author, "published_at": created,
+          "status": "captured", "created": captured, "updated": captured,
+          "captured_at": captured, "processing_state": "captured", "storage_tier": "vault", "cloud_policy": "local_only",
+          "content_hash": ch, "exact_content_hash": ex, "perceptual_hash": "unknown", "relationship_ids": [], "related_knowledge_ids": [],
+          "generated_idea_ids": [], "involves_person_ids": [], "involves_organization_ids": [], "resulted_in_decision_ids": [], "applies_to_ids": [],
+          "topics_proposed": [], "topics_confirmed": [], "projects_proposed": [], "projects_confirmed": [], "why_saved_proposed": "unknown",
+          "why_saved_confirmed": "unknown", "capture_completeness_confidence": conf,
+          "capture_completeness_notes": ("Stage 1 flags: " + ", ".join(sorted(set(flags)))) if flags else "Stage 1 complete: root text, thread, links and media resolved or recorded.",
+          "why_saved_confidence": "unknown", "why_saved_evidence": "unknown", "retention_recommendation": ASK, "retention_confidence": "unknown",
+          "review_priority": "normal", "review_question_ids": [], "user_response_status": "pending", "learning_loop_batch_id": batch,
+          "potential_uses_proposed": [], "potential_uses_confirmed": []}
+    extra = {"root_post_id": rid, "bookmarked_post_id": rid, "semantic_primary_reason": why, "raw_capture_path": f"outside the vault: {raw / (rid + '.root.json')}"}
+    lines = ["---"] + [f"{k}: {q(fm[k]) if not isinstance(fm[k], list) else '[]'}" for k in keys if k in fm] + [f"{k}: {q(v)}" for k, v in extra.items()] + ["share: personal", "---", "", f"# {title}", ""]
+    body = {
+        "Source Information": f"- Stable ID: {q(f'x:{rid}')[1:-1]}\n- Original URL: {url}\n- Platform: X\n- Author: {author}\n- Published: {created}\n- Captured: {captured}\n- Semantic primary source: {sp} ({why})",
+        "Original Source Text": text.strip() or "unknown",
+        "Author Thread": thread_md, "Significant Replies": reply_md, "Quoted Material": quoted_md,
+        "Linked Sources": "\n".join(lsrc), "Linked Source Text": "\n\n".join(ltxt) or "None.",
+        "Media References": "\n".join(media_lines) or "No media on the post.",
+        "Media Transcript": "\n\n".join(transcript_blocks) or "None.",
+        "Relationships": "- (Stage 2)", "Review Scores": f"- Capture completeness confidence: {conf}\n- Capture completeness notes: {fm['capture_completeness_notes']}\n- Why-saved confidence: unknown\n- Why-saved evidence: unknown\n- Retention recommendation: {ASK}\n- Retention confidence: unknown\n- Review priority: normal\n- User response status: pending",
+    }
+    for s in SECTIONS:
+        lines += [f"## {s}", "", body.get(s, "Pending Stage 2." if s in ("Agent Interpretation", "Proposed Reason Saved", "Potential Applications", "Risks or Disputed Claims", QUESTIONS, "Learning Update") else "Pending."), ""]
+    dest = out / fname
+    if not dry:
+        out.mkdir(parents=True, exist_ok=True)
+        if dest.exists(): flags.append("note_already_exists_not_overwritten")
+        else: dest.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    flags = sorted(set(flags))
+    man = {"id": f"x:{rid}", "note": str(dest.relative_to(vault)) if vault in dest.parents else str(dest), "semantic_primary_source_id": sp, "semantic_primary_reason": why,
+           "primary_content_type": ptype, "flags": flags, "blocking_flags": [f for f in flags if f in BLOCKING], "ready_for_stage2": not any(f in BLOCKING for f in flags),
+           "raw_chars": {"original": len(text), "thread": sum(len(full_text(p)) for p in thread_posts), "ref_thread": sum(len(full_text(p)) for p in ref_thread_posts), "quoted": len(quoted_md), "linked": sum(len(x) for x in ltxt), "transcript": sum(len(x) for x in transcript_blocks)},
+           "exact_content_hash": ex}
+    return dest, man
+
+
+def cmd_build(a):
+    vault, run = Path(a.vault).resolve(), Path(a.run).resolve()
+    keys = template_keys(vault); out = (vault / a.out)
+    if not vault.is_dir() or not out.resolve().is_relative_to(vault):
+        raise ValueError("Choose an existing vault and a source folder inside it")
+    ids = a.ids.split(",") if a.ids else sorted({p.name.split(".")[0] for p in (run / "raw").glob("*.root.json")})
+    mans = []
+    for rid in ids:
+        if not rid.isascii() or not rid.isdecimal():
+            raise ValueError("Expected a decimal post ID")
+        _, man = build_one(rid, run, vault, out, a.captured_at, a.batch_id, keys, a.dry_run); mans.append(man)
+        print(("READY   " if man.get("ready_for_stage2") else "BLOCKED ") + man["id"] + " " + ",".join(man.get("blocking_flags", [man.get("error", "")])))
+    if not a.dry_run: (run / "handoff-manifest.json").write_text(json.dumps({"stage": 1, "notes": mans}, indent=2), encoding="utf-8")
+    return 0
+
+
+def cmd_check(a):
+    vault = Path(a.vault).resolve(); keys = template_keys(vault)
+    names = set(); stems = set()
+    for p in vault.rglob("*.md"):
+        if is_external_runtime(p.relative_to(vault).as_posix()): continue
+        stems.add(p.stem.lower()); names.add(str(p.relative_to(vault)).replace("\\", "/")[:-3].lower())
+    bad = 0
+    for n in a.notes:
+        p = Path(n) if Path(n).is_absolute() else vault / n; t = p.read_text(encoding="utf-8-sig"); errs = []
+        if not FNAME.match(p.name): errs.append("filename does not match YYYY-MM-DD - Title - x-ID.md")
+        fm_txt, _, body = t[4:].partition("\n---") if t.startswith("---\n") else ("", "", t)
+        fm = {m.group(1): m.group(2).strip() for m in re.finditer(r"^([A-Za-z0-9_]+):\s*(.*)$", fm_txt, re.M)}
+        for k in keys:
+            if k not in fm: errs.append(f"missing field {k}")
+            elif fm[k] in ("", '""', "~", "null", "None", "TBD"): errs.append(f"blank field {k} (write unknown)")
+        for s in SECTIONS:
+            if not re.search(rf"^## {re.escape(s)}\s*$", body, re.M): errs.append(f"missing section {s}")
+        m = re.search(r"^## Original Source Text\s*\n(.*?)(?=^## )", body, re.M | re.S)
+        if m and fm.get("exact_content_hash", "").strip('"') != sha(m.group(1).strip()): errs.append("exact_content_hash does not match Original Source Text")
+        idm = re.search(r"x-(\d+)\.md$", p.name)
+        if idm and fm.get("id", "").strip('"') != f"x:{idm.group(1)}": errs.append("id does not match filename")
+        for l in WIKI.finditer(t):
+            tgt = l.group(1).strip().lower()
+            if tgt not in names and tgt.split("/")[-1] not in stems: errs.append(f"broken link [[{l.group(1)}]]")
+        print(("FAIL " if errs else "PASS ") + p.name); [print("   - " + e) for e in errs]; bad += bool(errs)
+    return 1 if bad else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build"); b.add_argument("--run", required=True); b.add_argument("--vault", default=str(VAULT)); b.add_argument("--out", default="10 Sources/X")
+    b.add_argument("--captured-at", default=today().isoformat()); b.add_argument("--batch-id", default="unknown"); b.add_argument("--ids"); b.add_argument("--dry-run", action="store_true")
+    c = sub.add_parser("check"); c.add_argument("notes", nargs="+"); c.add_argument("--vault", default=str(VAULT))
+    a = ap.parse_args()
+    return cmd_build(a) if a.cmd == "build" else cmd_check(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

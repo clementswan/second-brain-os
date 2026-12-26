@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Plan and record bookmark changes offline. This command has no X client."""
+import argparse
+import csv
+import io
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit_config import VAULT, today
+from x_capture import now, save
+
+BUCKETS = ("remove_from_x", "keep_politics", "keep_review", "keep_holds")
+FILE = {"keep_as_source", "enrich_existing", "new_idea", "project_option"}
+DROP = {"discard_candidate", "dead_end"}
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def pid(value):
+    key = str(value).removeprefix("x:")
+    if not re.fullmatch("[0-9]+", key):
+        raise ValueError("Invalid bookmark ID")
+    return key
+
+
+def unique(rows):
+    indexed = {}
+    for row in rows:
+        key = pid(row.get("id", row.get("post_id")))
+        if key in indexed:
+            raise ValueError("Duplicate ID " + key)
+        indexed[key] = row
+    return indexed
+
+
+def bucket(row):
+    decision, score = row["decision"], row["certainty"]
+    if decision == "skip_politics":
+        return "keep_politics"
+    if row["hold"]:
+        return "keep_holds"
+    if type(score) not in (int, float) or not 70 <= score <= 100:
+        return "keep_review"
+    if decision in DROP:
+        return "remove_from_x"
+    if decision not in FILE | {"hold"}:
+        raise ValueError("Invalid decision or certainty for " + row["id"])
+    return "keep_holds" if decision == "hold" else "remove_from_x"
+
+
+def validate(plan):
+    rows = unique(plan["rows"])
+    members = [key for b in BUCKETS for key in plan[b]]
+    if len(members) != len(set(members)) or set(members) != set(rows) or list(rows) != plan["manifest_ids"]:
+        raise ValueError("Overlapping or missing bookmark IDs")
+    if plan["remove_ids"] != plan["remove_from_x"] or plan["counts"] != {b: len(plan[b]) for b in BUCKETS}:
+        raise ValueError("Removal list or counts mismatch")
+    for b in BUCKETS:
+        if any(bucket(rows[key]) != b for key in plan[b]):
+            raise ValueError("Inconsistent bookmark decision")
+    return rows
+
+
+def make_plan(a):
+    notes = unique(read(a.manifest)["notes"])
+    sources = unique(read(a.stage2)["sources"])
+    holds = {pid(i.strip()) for i in a.hold_ids.split(",") if i.strip()}
+    if not notes or notes.keys() != sources.keys() or not holds <= notes.keys():
+        raise ValueError("Manifest, decisions or holds do not match")
+    plan = dict(manifest_ids=list(notes), rows=[], **{b: [] for b in BUCKETS})
+    safety_path = a.manifest.with_name("safety-net.log")
+    safety = read(safety_path) if safety_path.exists() else {}
+    for key, note in notes.items():
+        src = sources[key]
+        blocked = note.get("ready_for_stage2") is False or note.get("blocking_flags") or note.get("error")
+        checked = note.get("safety_net") == [] or (
+            set(safety.get("ids", notes)) == notes.keys() and safety.get("checked") == len(notes) and safety.get("ok") == len(notes) and safety.get("blocked") == {})
+        row = dict(id=key, decision=src["decision"], certainty=src.get("certainty"),
+                   hold=bool(key in holds or blocked or note.get("safety_net")),
+                   reason=src.get("certainty_reason") or src.get("reason") or "unknown",
+                   url=note.get("url") or src.get("url") or "https://x.com/i/web/status/" + key,
+                   note=note.get("note", ""), safety_checked=checked)
+        b = bucket(row)
+        plan[b].append(key)
+        plan["rows"].append(row)
+    plan["counts"] = {b: len(plan[b]) for b in BUCKETS}
+    plan["remove_ids"] = list(plan["remove_from_x"])
+    validate(plan)
+    save(a.out, plan)
+    return plan["counts"]
+
+
+def successes(data, allowed):
+    if isinstance(data, dict):
+        if "removed_ids" in data:
+            data = [{"post_id": i, "status": "removed"} for i in data["removed_ids"]]
+        elif "results" in data:
+            data = data["results"]
+    if isinstance(data, dict):
+        data = [{"post_id": k, "result": v} for k, v in data.items()]
+    removed = {}
+    for key, item in unique(data).items():
+        if key not in allowed:
+            raise ValueError("Unplanned result for " + key)
+        result = item.get("result", item)
+        flags = []
+        for obj in [item] + ([result] if isinstance(result, dict) and result is not item else []):
+            flags.extend(obj[k] is True for k in ("ok", "success", "removed", "deleted") if k in obj)
+            if "status" in obj:
+                flags.append(obj["status"] in ("removed", "success", "ok", "deleted"))
+            if obj.get("error") or obj.get("errors"):
+                flags.append(False)
+            if isinstance(obj.get("data"), dict) and "bookmarked" in obj["data"]:
+                flags.append(obj["data"]["bookmarked"] is False)
+        if isinstance(result, (str, bool)):
+            flags.append(result is True or result in ("removed", "success", "ok", "deleted"))
+        if flags and all(flags):
+            removed[key] = result
+    return removed
+
+
+def replace(path, text):
+    temp = path.with_name(path.name + ".tmp")
+    temp.write_bytes(text.encode("utf8"))
+    temp.replace(path)
+
+
+def inventory(path, rows, label, removed):
+    original = path.read_bytes()
+    reader = csv.DictReader(io.StringIO(original.decode("utf-8-sig"), newline=""))
+    fields = list(reader.fieldnames or [])
+    if "post_id" not in fields:
+        raise ValueError("Inventory needs post_id")
+    for name in ("status", "batch", "x_bookmark_action", "in_vault", "vault_path"):
+        if name not in fields:
+            fields.append(name)
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=fields, lineterminator="\r\n" if b"\r\n" in original else "\n")
+    writer.writeheader()
+    seen = set()
+    for entry in reader:
+        key = entry["post_id"].strip()
+        if key in rows:
+            if key in seen or entry.get("batch") and entry["batch"] != label:
+                raise ValueError("Duplicate or conflicting inventory row " + key)
+            seen.add(key)
+            row = rows[key]
+            b = bucket(row)
+            filed = b == "remove_from_x" and row["decision"] in FILE
+            status = "filed" if filed else {"remove_from_x": "dead_end", "keep_politics": "skip_politics",
+                                            "keep_review": "review", "keep_holds": "held"}[b]
+            action = "removed" if key in removed else "remove_from_x" if b == "remove_from_x" else "keep_on_x"
+            entry.update(status=status, batch=label, x_bookmark_action=action,
+                         in_vault="yes" if filed else "no", vault_path=row["note"] if filed else "")
+        writer.writerow(entry)
+    if seen != rows.keys():
+        raise ValueError("Missing inventory rows")
+    return ("\ufeff" if original.startswith(b"\xef\xbb\xbf") else "") + output.getvalue()
+
+
+def record(a):
+    label = a.batch_label
+    if not label.strip() or "\n" in label or "\r" in label:
+        raise ValueError("Invalid batch label")
+    plan = read(a.plan)
+    rows = validate(plan)
+    if any(not rows[i]["safety_checked"] for i in plan["keep_review"]):
+        raise ValueError("Run safety-net before review and regenerate the plan")
+    results = successes(read(a.results), plan["remove_ids"])
+    old = a.ledger.read_bytes().decode("utf-8-sig") if a.ledger.exists() else ""
+    history = [json.loads(line) for line in old.splitlines() if line.strip()]
+    prior = {pid(r["post_id"]) for r in history if r["batch"] == label and r["status"] == "removed"}
+    if not prior <= set(plan["remove_ids"]):
+        raise ValueError("Prior removal conflicts with this plan")
+    added = [dict(ts=now(), post_id=i, batch=label, result=results[i], status="removed")
+             for i in results if i not in prior]
+    removed = prior | results.keys()
+    csv_text = inventory(a.inventory, rows, label, removed)
+    queue = a.review_queue.read_bytes().decode("utf8") if a.review_queue.exists() else ""
+    nl = "\r\n" if "\r\n" in queue else "\n"
+    heading = "## Bookmark removal tracking (" + label + ", "
+    marker = re.search("^" + re.escape(heading) + r"[0-9-]+\)\r?$", queue, re.M)
+    summary = (f"Removed {len(removed)} of {len(plan['remove_ids'])}. Politics {len(plan['keep_politics'])}. "
+               f"Review {len(plan['keep_review'])}. Holds {len(plan['keep_holds'])}.")
+    for title, value in (("Before", a.before_count), ("After", a.after_count)):
+        if value is not None:
+            summary += f" {title} {value}."
+    if not marker:
+        number = max(map(int, re.findall(r"(?m)^\s*(?:#+\s*)?(\d+)[.)]\s", queue)), default=0)
+        lines = [f"## Review ({label})", ""]
+        for key in plan["keep_review"]:
+            number += 1
+            row = rows[key]
+            reason = " ".join(str(row["reason"]).split())
+            lines.append(f"{number}. {row['url']} ({row['certainty']}%) {reason}. Safety net passed.")
+        lines += ["", heading + today().isoformat() + ")", "", summary, ""]
+        queue += nl * 2 + nl.join(lines)
+    else:
+        tail = queue[marker.end():]
+        queue = queue[:marker.end()] + re.sub(r"^(\s*)Removed [0-9]+ of [0-9]+[.]",
+            lambda m: m[1] + f"Removed {len(removed)} of {len(plan['remove_ids'])}.", tail, count=1)
+    if added:
+        with a.ledger.open("a", encoding="utf8", newline="\n") as stream:
+            if old and not old.endswith("\n"):
+                stream.write("\n")
+            for entry in added:
+                stream.write(json.dumps(entry) + "\n")
+    replace(a.inventory, csv_text)
+    replace(a.review_queue, queue)
+    return dict(added=len(added), removed=len(removed), pending=len(plan["remove_ids"])-len(removed), **plan["counts"])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("plan")
+    for name in ("stage2", "manifest", "out"):
+        p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--hold-ids", default="")
+    r = sub.add_parser("record")
+    for name in ("plan", "results", "ledger", "inventory", "review-queue"):
+        r.add_argument("--" + name, type=Path, required=True)
+    r.add_argument("--batch-label", required=True)
+    r.add_argument("--before-count", type=int)
+    r.add_argument("--after-count", type=int)
+    a = parser.parse_args(argv)
+    try:
+        print(json.dumps((make_plan if a.cmd == "plan" else record)(a)))
+        return 0
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

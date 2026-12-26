@@ -1,0 +1,15 @@
+{
+  "owner": "Owner",
+  "vault_path": "/path/to/vault",
+  "inbox_path": "/vault-inbox/",
+  "timezone": "UTC",
+  "operator": "Vault Keeper",
+  "reviewer": "owner",
+  "project_lead": "project lead agent",
+  "coordinator": "chief-of-staff agent",
+  "bot_labels": {},
+  "projects": {},
+  "git_token_env": "VAULT_GIT_TOKEN",
+  "system_folder": "99 System",
+  "deny_list": "99 System/Private Exclusions.md"
+}
