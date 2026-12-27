@@ -8,51 +8,51 @@ share: shareable
 
 # Personal vs Company Brains
 
-Who should still own this memory if I walk away tomorrow?
+If I leave tomorrow, who owns this memory?
 
-Say I promise to review a renewal by Friday. I put Friday on my list and link to the decision note. The agreement, the price and the reason we renewed stay with the company. Whoever takes over can see what we agreed to without asking for my inbox.
+I promise to review a renewal by Friday. I list Friday's deadline and link to the decision note. The company keeps the agreement, price and reason for renewal. My successor can check the terms without my inbox.
 
 ## What stays with me
 
-My personal second brain holds my principles, ideas I can reuse, private reflections and personal life. My personal CRM tells me who I know and how we met. I keep my commitments across all the organizations I work with in one place.
+My personal second brain holds my principles, reusable ideas, private reflections and personal life. My personal CRM records who I know and how we met. I keep commitments from all organizations in one place.
 
-The company's knowledge base holds its standard operating procedures (SOPs), customer and vendor records, financials, product specs and active project backlogs. It also holds the decisions we made and what happened next.
+The company knowledge base holds standard operating procedures (SOPs), customer and vendor records, financials, product specs, active project backlogs, decisions and outcomes.
 
-I connect the two with references. A commitment points to the work. A CRM entry can link to the company record. If I learned something worth keeping, I write it in my own words and leave out confidential details.
+References connect the two. Commitments point to work. CRM entries can link to company records. I write lessons in my own words and omit confidential details.
 
 ## What changes with my role
 
-**Owner or primary driver.** A business can start as a project in my personal vault. I give it a separate folder from day one. I want to be able to hand over the folder without sorting through my journal.
+**Owner or primary driver.** A business can start as a project in my personal vault. Give it a separate folder from day one so I can hand it over without sorting through my journal.
 
-**Volunteer, advisor or board member.** The organization owns the official record. I keep the people I meet in my CRM, along with my own deadlines, prep notes and general lessons. If I draft a policy for the board, I put the draft in its workspace.
+**Volunteer, advisor or board member.** The organization owns the official record. I keep contacts in my CRM, along with my deadlines, prep notes and general lessons. File board policy drafts in the board's workspace.
 
-**Employee.** I'd encourage each employee to keep a personal second brain. Writing down how I solved a problem helps me think clearly and build my craft. I draw a firm line here. Company intellectual property, customer data and current operating records stay in a company vault or another company workspace. They stay there when I leave.
+**Employee.** Encourage each employee to keep a personal second brain. Writing down how I solved a problem clarifies my thinking and builds my craft. Company intellectual property, customer data and current operating records stay in a company vault or workspace, even after I leave.
 
-## What I'd ask of a company Vault Keeper
+## What a company Vault Keeper does
 
-I'd give the company Vault Keeper a fiduciary duty to the organization. Its job would be to keep the company running through a change of people. Clearing my inbox could wait.
+The company Vault Keeper owes a fiduciary duty to the organization. Keeping the company running through staff changes takes priority over clearing my inbox.
 
-- **Currency.** Find instructions that live only in a meeting or email. Flag stale SOPs and show me where two decisions conflict.
-- **Utility.** Before a meeting, tell me what we need to decide. Cite the exact source notes. Say what's missing or out of date.
-- **Foresight.** Flag upcoming renewals and steps we keep doing by hand. At 30, 60 and 90 days, compare each decision's results with what we expected.
+- **Currency.** Find instructions that exist only in meetings or email. Flag stale SOPs and show me conflicting decisions.
+- **Utility.** Before meetings, tell me what we must decide. Cite exact source notes. Flag missing or outdated information.
+- **Foresight.** Flag upcoming renewals and repeated manual steps. Compare actual and expected decision outcomes after 30, 60 and 90 days.
 
-People would still make and approve the decisions. I'd want the keeper to show us what we've neglected while there's time to act.
+People make and approve decisions. The keeper shows us what we've neglected in time to act.
 
 ## Differing views and the Publish Gate
 
-It's normal for the two vaults to disagree. I may want a change for different reasons or on a different schedule.
+Disagreement between vaults is normal. My reasons or timing for a change can differ from the company's.
 
-Say we agreed to keep the current renewal process for a year. I'd suggest a reminder a month before each renewal. That's a small win that could build trust. I'd save the bigger change for next year.
+We agreed to keep the renewal process for a year. I propose a reminder a month before each renewal. That small win can build trust. The larger change waits until next year.
 
-I'd keep one source for shared facts in the organization's knowledge base. That includes dates, budgets, contracts, approved policies and meeting outcomes.
+Keep one source for shared facts in the organization's knowledge base, including dates, budgets, contracts, approved policies and meeting outcomes.
 
-I'd date both notes and keep both views.
+Date both notes. Keep both views.
 
-- In my vault, I'd link to the current decision. I'd write down what I want to change long term, why I'd wait and which small win I'd try next.
-- In the organization's knowledge base, I'd record what we approved and any open questions or tradeoffs. I'd leave out everyone's private motives.
+- In my vault, link to the current decision. Record my long-term goal, reasons to wait and next small win to try.
+- In the organization's knowledge base, record approvals, open questions and tradeoffs. Omit everyone's private motives.
 
 My position, strategy and timing stay in my vault.
 
-At the **Publish Gate**, I choose what's ready to share and when. Nothing syncs automatically from my vault to the organization's knowledge base.
+At the **Publish Gate**, I decide what to share and when. Nothing syncs automatically from my vault to the organization's knowledge base.
 
-[Project to Company Graduation](../02-vault-architecture/05-project-to-company-graduation.md) covers when and how I'd move the folder.
+[Project to Company Graduation](../02-vault-architecture/05-project-to-company-graduation.md) explains when and how to move the folder.

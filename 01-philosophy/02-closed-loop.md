@@ -8,38 +8,38 @@ share: shareable
 
 # From capture to execution
 
-I use One Inbox to mean one review process. Where does this go? What's the next action? If it's blocked, I name the blocker and count it separately.
+One Inbox means one review process. Where does each item go? What's next? Name each blocker and count blocked items separately.
 
 ## 1. Capture
 
-I decide which channels to use. Scripts collect the text, media and hashes. The AI flags missing context. I send the original and the list of gaps to the Vault Keeper for filing.
+I choose the channels. Scripts collect text, media and hashes. The AI flags missing context. I send the original and list of gaps to the Vault Keeper for filing.
 
 ## 2. File
 
-I give each item one home. The inbox script checks for duplicates and files routine sources. The AI checks whether the work has a finish line or is an ongoing responsibility. If the destination is unclear, I decide. The next step needs the stable ID and location.
+Give each item one home. The inbox script checks for duplicates and files routine sources. The AI distinguishes work with a finish line from ongoing duties. I resolve unclear destinations. Pass the stable ID and location to the next step.
 
 ## 3. Connect
 
-I want a question I can answer at the weekly review. Scripts check the links and the exact passages behind each claim. The AI suggests a single idea, a related person or a contradiction. I approve merges and promotions. I put the question and source links in the review.
+Frame a question I can answer at the weekly review. Scripts check links and exact passages behind each claim. The AI suggests one idea, a related person or a contradiction. I approve merges and promotions. Include the question and source links in the review.
 
-A short [weekly learnings digest](../03-agent-os/04-scheduled-routines-and-upkeep.md) brings the week's takeaways back to me.
+A short [weekly learnings digest](../03-agent-os/04-scheduled-routines-and-upkeep.md) brings me the week's takeaways.
 
 ## 4. Decide - In Progress
 
-Scripts can check citations. The AI compares options, costs and what we don't know. I decide whether to go ahead, wait or pass. I record what would make me reconsider, who's responsible and how I'll know the work is done.
+Scripts check citations. The AI compares options, costs and unknowns. I decide to proceed, wait or pass. Record what triggers a review of my decision, who owns the work and how to test completion.
 
 ## 5. Execute - In Progress
 
-I authorize the work. Scripts can add a log entry and the AI can check the result against the completion test. I accept the result or reopen the decision. I send the evidence back through intake. Someone still has to schedule the work and follow up.
+I authorize the work. Schedule it and follow up. Scripts log the work. The AI checks the result against the completion test. I accept the result or reopen the decision. I send the evidence back through intake.
 
-Say I save a claim about shorter meetings. I'd propose trying it once. How long did the meeting take? Which decisions did we miss? I'd take those answers to the next review.
+For a saved claim about shorter meetings, propose one trial. How long did it take? Which decisions did we miss? Bring both answers to the next review.
 
 ## v2 roadmap for closing the loop
 
-I'm planning five milestones for v2. I want a full AI operating system built around my judgment and shared context. The first two extend Decide and Execute. Both are still in progress.
+Five milestones move v2 toward a full AI operating system built around my judgment and shared context. The first two extend Decide and Execute, both in progress.
 
-1. **Decisions → Outcomes → Continuous Learning.** I'd record what I expect when I make a decision. After 30, 60 and 90 days, I'd compare that with what happened. I'd review and approve any proposed changes to knowledge notes and agent rules based on the evidence.
-2. **Outcome and value tracking.** How much time did I get back? I want to track revenue, savings, time freed, deals won or milestones reached by project, not just rolled into one total. An aggregate view still helps, because some projects don't have clean numbers and it's even harder when one person or role spans many projects. Counting finished tasks or filed notes won't tell me what the work was worth.
-3. **Automated agent evaluations.** I'd keep small test sets with approved answers for past filing decisions, voice edits and rule drift. I'd run the same tests before and after each prompt or model change and compare accuracy by category.
-4. **Proactive resurfacing.** I want the agent to bring me relevant CRM notes before a meeting. When a project starts or stalls, the project lead agent should get related knowledge and ideas without having to search.
-5. **Quarterly "Delete and Redesign" process mining.** Each quarter I'd check my calendar entries, inbox history and agent logs. What am I still doing by hand each time? With my approval, the agent could script the whole process or remove the step.
+1. **Decisions → Outcomes → Continuous Learning.** Record expected outcomes at decision time. Compare them with actual results after 30, 60 and 90 days. I review and approve proposed changes to knowledge notes and agent rules based on the evidence.
+2. **Outcome and value tracking.** How much time did I get back? Track revenue, savings, time freed, deals won and milestones reached by project. Keep an aggregate view. Project figures can be unclear and harder to separate when one person or role spans projects. Task and filing counts alone miss the value of the work.
+3. **Automated agent evaluations.** Keep small test sets with approved answers for past filing decisions, voice edits and rule drift. Run identical tests before and after each prompt or model change. Compare accuracy by category.
+4. **Proactive resurfacing.** Have the agent bring me relevant CRM notes before meetings. Send related knowledge and ideas directly to the project lead agent when a project starts or stalls.
+5. **Quarterly "Delete and Redesign" process mining.** Each quarter, check my calendar entries, inbox history and agent logs for repeated manual work. With my approval, the agent scripts the whole process or removes the step.
