@@ -28,7 +28,9 @@ Include [scheduled instruction backups and fleet refreshes](09-bot-backups-refre
 
 What did I learn from what I saved? If the takeaways that matter don't make it back into my head, I've got a write-only archive. I use the digest at the Connect step of the [closed loop](../01-philosophy/02-closed-loop.md).
 
-I use a small script in the repo to list every file added to the vault this week. That covers social bookmarks, bot inbox drops and notes. I save tokens by limiting the review to those files. If nothing meaningful came in, I skip the digest.
+I use a small script in the repo to count notes added or changed this week. That covers social bookmarks, bot inbox drops and notes. The script reads Git history. If Git history is unavailable, it uses `created` and `updated` from note front matter. I keep no separate log for the digest. I save tokens by limiting the review to those files. If nothing meaningful came in, I skip the digest.
+
+I include Stage A of Wiki Lint in the weekly digest. This free mechanical scan checks for orphans, near-duplicate idea titles and stale active projects. If Git records 15 or more new Knowledge notes in 7 days, the digest recommends an early semantic Wiki Lint.
 
 Keep it to a 3-minute read.
 
@@ -57,6 +59,8 @@ Ask the Vault Keeper to file a dated note in `70 Decisions and Reviews/` with fo
 2. **Decisions and outcomes.** List the saved decisions, ideas and CRM records that led to action or value this month. Link each to the result. List the records that went unused.
 3. **Friction and “delete” list.** Count repeated approvals, questions the owner had to answer again and manual steps. For each, propose a script, a rule or removal of the step.
 4. **Top 3 “10x” upgrades.** Rank up to three changes for next month by expected impact and effort. Record the owner's decision to approve, defer or reject each one. Also flag any bot action that departed from an approved rule and link to the log.
+
+I run Wiki Lint as part of the monthly audit. Stage A is the mechanical scan. In Stage B, I ask the LLM to check for contradictions, superseded claims and missing connections. I limit this semantic review to notes touched in the last 30 days or linked to active projects. I ask for up to 5 high-impact items, or 0 if none qualify. I never let the script or the LLM merge or delete notes automatically.
 
 ## Separate scripts from judgment
 

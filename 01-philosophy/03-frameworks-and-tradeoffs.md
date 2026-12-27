@@ -8,7 +8,7 @@ share: shareable
 
 # Frameworks and tradeoffs
 
-I adapted parts of four methods for agents. The vault has one intake process and one editor. I approve each promotion into knowledge.
+I adapted parts of five methods for agents. The vault has one intake process and one editor. I approve each promotion into knowledge.
 
 This is an independent, unofficial open-source project and is not affiliated with or endorsed by any of the authors or companies mentioned.
 
@@ -68,4 +68,28 @@ Skip duplicate manual entry in a separate hosted CRM. The Vault Keeper maintains
 
 I control the plain text and can follow links directly to the work. There are no built-in email sequences or sales dashboards. Limit access and check periodically for outdated details.
 
-The [vault layout](../02-vault-architecture/01-vault-framework.md) combines all four methods.
+## Andrej Karpathy - LLM Wiki
+
+### What I pull
+
+I use the [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) approach. I compile what I learn once into linked Markdown notes. With retrieval-augmented generation (RAG) over raw chunks, I rebuild the answer each time I ask. I file reusable syntheses back in the wiki so each question builds on earlier work.
+
+I run Wiki Lint regularly. I look for contradictions, claims that newer evidence has superseded and orphan notes that belong with an existing idea.
+
+### What I drop or change for AI agents
+
+I skip a separate `log.md`. Updating one file with every commit invites merge conflicts during Obsidian sync. It also duplicates the audit trail. I use Git history for the Weekly Learnings Digest. If Git history is unavailable, the script reads `created` and `updated` from note front matter.
+
+I keep a flat `index.md` out of Git. With thousands of raw sources, updating that list adds bulk to every intake commit. I build a local FTS5 index from the notes and rank matches with BM25. The index stays outside Git. I use scheduled topic menus and digests to browse. Before I add vector or hybrid search such as qmd, I test it against BM25 on real questions. It has to find relevant notes that BM25 misses.
+
+I use existing PARA folders and skip a separate `Syntheses` folder. I send tradeoffs and comparisons to `70 Decisions and Reviews`. For project analyses, I name the active project in `40 Projects`. If the script finds no matching folder, it uses `70 Decisions and Reviews`.
+
+I use a mechanical evidence gate. The script checks that a wikilink or full path in the analysis points to an existing note in `10 Sources` or `20 Knowledge`. It holds drafts without a valid citation. When the check passes, it sets `status: draft` and `ai_generated: true` and files the synthesis without waiting for me. The check confirms the citation exists. The claim still needs review. I approve each promotion into `20 Knowledge/Ideas`.
+
+I include a free mechanical scan in the weekly digest. It checks for orphans, near-duplicate idea titles and stale active projects. I run semantic Wiki Lint with an LLM monthly, or early if Git records 15 or more new Knowledge notes in a week. I limit the review to notes touched in the last 30 days or linked to active projects. I ask for up to 5 high-impact items, or 0 if none qualify. These limits save tokens and prevent alert fatigue.
+
+### The tradeoffs
+
+Without a flat index, I need a small search script. Bots must respect `status: draft` until I confirm the claims. Otherwise, later answers can repeat an AI summary as fact. The 5-item cap favors fixes that affect active projects. Some cleanup waits.
+
+The [vault layout](../02-vault-architecture/01-vault-framework.md) combines all five methods.

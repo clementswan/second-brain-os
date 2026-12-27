@@ -24,6 +24,8 @@ Frame a question I can answer at the weekly review. Scripts check links and exac
 
 A short [weekly learnings digest](../03-agent-os/04-scheduled-routines-and-upkeep.md) brings me the week's takeaways.
 
+A compiled, compounding wiki keeps answers in linked notes instead of rebuilding them from raw chunks with RAG, and reusable query syntheses that pass the mechanical evidence gate go to `70 Decisions and Reviews` or an active project in `40 Projects`, so questions compound alongside raw sources.
+
 ## 4. Decide - In Progress
 
 Scripts check citations. The AI compares options, costs and unknowns. I decide to proceed, wait or pass. Record what triggers a review of my decision, who owns the work and how to test completion.
