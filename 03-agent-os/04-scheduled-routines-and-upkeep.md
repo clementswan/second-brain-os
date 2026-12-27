@@ -22,6 +22,31 @@ Use cron or a local scheduler. Set the time zone, responsible role, input path, 
 
 Include [scheduled instruction backups and fleet refreshes](09-bot-backups-refreshes-and-designer.md) in the monthly drift check.
 
+## Weekly Learnings Digest
+
+> "there's no point in having a second brain if you don't have a first brain"
+
+What did I learn from what I saved? If the takeaways that matter don't make it back into my head, I've got a write-only archive. I use the digest at the Connect step of the [closed loop](../01-philosophy/02-closed-loop.md).
+
+I use a small script in the repo to list every file added to the vault this week. That covers social bookmarks, bot inbox drops and notes. I save tokens by limiting the review to those files. If nothing meaningful came in, I skip the digest.
+
+Keep it to a 3-minute read.
+
+1. What are the 3 to 5 things I learned that matter to my active projects? List each one in plain words, with one sentence on why it matters.
+2. What did I add to the backlog? What new project options came up?
+3. What can I decide now? What do I keep and what do I skip?
+
+## Routine staggering
+
+I spread recurring maintenance across different days of the week instead of piling everything onto one day, like Friday. That avoids end-of-week congestion and smooths token use across the week.
+
+## Pre-reset token and quota rationing
+
+I reserve API reads and AI subscription tokens for my active projects and other apps first. Background intake can use what's left.
+
+- **Daily API quota.** I run social bookmark intake 15 to 20 minutes before the daily reset. I limit it to spare reads that would expire unused.
+- **Weekly subscription or inference cap.** I review larger batches of judgment calls near the end of the weekly usage window only if I have tokens to spare. If I'm in a heavy build week and need those tokens, I skip the batch.
+
 ## Monthly North Star Audit
 
 Check whether the [closed loop](../01-philosophy/02-closed-loop.md) serves the North Star or creates busywork. A single week can give a misleading picture. A quarterly check can miss months of drift. Review the previous month on the first Monday morning after the [daily brief](05-daily-brief-and-standup.md).

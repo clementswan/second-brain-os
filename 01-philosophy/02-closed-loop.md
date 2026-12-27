@@ -22,6 +22,8 @@ I give each item one home. The inbox script checks for duplicates and files rout
 
 I want a question I can answer at the weekly review. Scripts check the links and the exact passages behind each claim. The AI suggests a single idea, a related person or a contradiction. I approve merges and promotions. I put the question and source links in the review.
 
+A short [weekly learnings digest](../03-agent-os/04-scheduled-routines-and-upkeep.md) brings the week's takeaways back to me.
+
 ## 4. Decide - In Progress
 
 Scripts can check citations. The AI compares options, costs and what we don't know. I decide whether to go ahead, wait or pass. I record what would make me reconsider, who's responsible and how I'll know the work is done.

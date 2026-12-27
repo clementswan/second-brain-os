@@ -1,63 +1,59 @@
 # Second Brain OS
 
-I built this because I want to find what I saved when it's time to make a decision. I use Obsidian and a team of agents to keep the evidence with the work and track what I do next.
+An Obsidian vault and multi-agent operating system built to turn what you save into better decisions.
 
-## Why a Second Brain Exists
+## Why It Exists
 
 > "there's no point in having a second brain if you don't have a first brain"
 
-I can remember that I read something about a problem. Which link was it? Did I agree with it? Did I already discuss it with someone?
+I built this because I kept remembering *that* I read something without finding *what* it said, where it came from, or how it connected to my work.
 
-I don't want to keep hundreds of links, conversations, lessons and open questions in my head. I still make the call. My judgment, taste, priorities and relationships are mine.
+My head is for judgment, taste, priorities, and relationships. The vault holds everything else:
 
-Here's what I want from the second brain.
+- **One inbox** for everything coming in so I can get back to work.
+- **Evidence attached** to every summary, with links and exact quotes back to the source.
+- **Connected context** linking knowledge, people, and active projects.
+- **Fast retrieval** when it is time to decide.
 
-- I want one place to put whatever comes in so I can get back to work.
-- I want a short version I can check against the original evidence and links.
-- I want to see how it fits with what I know, who I know and what I'm working on.
-- When I'm ready to decide, I want that context in front of me so I can act on it sooner.
+## The Vault Keeper's Three Jobs
 
-## The Vault Keeper's North Star
+1. **Protect attention.** Run One Inbox and Inbox Zero. Auto-file high-confidence items and batch unclear items, merges, and promotions for human review.
+2. **Keep the evidence.** Keep raw sources intact, require exact quotes for extracted claims, and separate private notes from public files.
+3. **Close the loop.** Surface what was learned back to me and project agents before the next decision.
 
-If I save something and nobody sees it again, what did I get out of filing it? I give the Vault Keeper three jobs.
+## Quick Start
 
-1. **Protect my attention.** I use One Inbox and Inbox Zero. I set a confidence threshold for routine filing. I review unclear items, merges and promotions.
-2. **Keep the evidence.** I use one vault. I keep the originals intact and require an exact quote for each extracted claim. I keep private material out of the public files.
-3. **Close the loop.** I want the Vault Keeper to bring what I learned back to me and the other agents on a project when it affects the next decision. I'm still working on this.
+One agent (the Vault Keeper) edits the vault. Every other agent drops notes into `/vault-inbox/`. The human sets priorities and approves promotions.
 
-## Start here
+1. **Generate the vault:** Run `python 02-vault-architecture/create-vault.py ../my-vault` from the repo root. The [generator](02-vault-architecture/create-vault.py) creates the folder layout and starter notes. Ideas live in `20 Knowledge/Ideas`.
+2. **Configure privately:** Copy the templates you need from `02-vault-architecture/templates/`, and customize [config.example.json](02-vault-architecture/config.example.json) and [share-deny-list.example.md](02-vault-architecture/share-deny-list.example.md) locally.
+3. **Test a pipeline:** Start with the offline X quickstart in `04-source-pipelines/`. Live capture requires your own fetcher, OCR, and speech-to-text setup. Other source pipelines live in `04-source-pipelines/roadmap/`.
 
-I'd read each folder in number order and follow one saved item through to a decision. I set the priorities and approve promotions. The Vault Keeper is the only agent I let edit the vault. Other agents send private notes through `/vault-inbox/`.
+## Status
 
-1. From the kit root, I run `python 02-vault-architecture/create-vault.py ../my-vault` with a new directory as the destination. The [generator](02-vault-architecture/create-vault.py) creates the empty layout and a private Start Here note in each folder. I keep ideas in `20 Knowledge/Ideas`.
-2. I pick the blank templates I need from `02-vault-architecture/templates/` separately. I edit the [example configuration](02-vault-architecture/config.example.json) and [sharing exclusions](02-vault-architecture/share-deny-list.example.md) in private.
-3. I'd try the offline example in the X quickstart first. For live capture, you'll need your own fetcher, OCR and speech recognition. I've put plans for the other pipelines in `04-source-pipelines/roadmap/`.
+- **Shipped:** Vault generator, templates, intake and verification scripts, agent instructions, and the Voice DNA playbook (personal samples stay private).
+- **In progress:** Surfacing evidence back into daily briefs, weekly digests, and project reviews.
+- **Planned:** Video, newsletter, web page, and PDF pipelines.
 
-## Maturity map
+### Roadmap (v2)
 
-- **Available here.** I've included the folder generator, templates, intake and verification scripts, agent instructions and a Voice DNA playbook. I keep my voice samples private.
-- **In progress.** I'm working on how to get evidence back into decisions through the daily brief and reviews. I've described the routines here. You'll need to set up scheduling and approvals.
-- **Planned.** I still have video, newsletters, web pages and PDFs on the roadmap.
+Five milestones on the [closed-loop roadmap](01-philosophy/02-closed-loop.md):
 
-### Planned for v2
-
-I have five steps on the [closed-loop roadmap](01-philosophy/02-closed-loop.md). I want to build an AI operating system around my own judgment and the context I share with my agents. These are plans.
-
-1. **Continuous learning.** I want to compare what I expected with what happened after 30, 60 and 90 days. I'd use the results to update knowledge and agent rules.
-2. **Outcome and value tracking.** I want to segment revenue, savings, time freed, deals won or milestones reached by project, with an aggregate view as a fallback when individual projects don't have clean numbers or one role spans many projects.
-3. **Automated agent evaluations.** I'd run the same tests before and after a prompt or model change. I'd compare accuracy on filing decisions, voice edits and rule drift.
-4. **Proactive resurfacing.** I want agents to bring up CRM notes before meetings and relevant knowledge or ideas when a project starts or stalls.
-5. **Quarterly "Delete and Redesign" process mining.** I'd check my calendar, inbox and agent logs for work I keep doing by hand. I'd either script the process or drop the step.
+1. **Continuous learning:** Compare expected vs. actual outcomes at 30, 60, and 90 days, then update vault knowledge and agent rules.
+2. **Outcome and value tracking:** Track revenue, savings, time freed, deals won, and milestones by project, with an aggregate fallback when project-level numbers are noisy.
+3. **Automated agent evals:** Test filing accuracy, voice edits, and rule drift before and after every prompt or model change.
+4. **Proactive resurfacing:** Pull CRM context before meetings and relevant ideas when a project starts or stalls.
+5. **Quarterly "Delete and Redesign":** Audit calendars, inboxes, and agent logs to script or drop repeated manual work.
 
 ## Credits
 
-I adapted David Allen's Getting Things Done (GTD), Tiago Forte's PARA and Building a Second Brain, Niklas Luhmann's Zettelkasten and Dan Martell's approach to personal and professional CRM for use with agents.
+Adapted for AI agents from David Allen's Getting Things Done (GTD), Tiago Forte's PARA and Building a Second Brain, Niklas Luhmann's Zettelkasten, and Dan Martell's approach to personal and professional CRM.
 
-This is an independent, unofficial open-source project and is not affiliated with or endorsed by any of the authors or companies mentioned.
+Independent, unofficial open-source project. Not affiliated with or endorsed by any of the authors or companies mentioned.
 
-## Reading order
+## Reading Order
 
-Here's the order I'd use.
+Read the folders in numbered order, then follow one saved item from capture to decision.
 
 ### `01-philosophy/`
 
