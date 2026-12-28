@@ -17,23 +17,23 @@ My head is for judgment, taste, priorities, and relationships. The vault holds e
 
 ## The Vault Keeper's Three Jobs
 
-1. **Protect attention.** Run One Inbox and Inbox Zero. Auto-file high-confidence items and batch unclear items, merges, and promotions for human review.
+1. **Protect attention.** Run One Inbox and Inbox Zero. Auto-file high-confidence items, and promote clear ideas (70% certainty or higher) into 20 Knowledge/Ideas. Batch unclear items and ideas below 70% certainty for human review. Merges, renames, deletions, and promotions into 40 Projects still need human approval.
 2. **Keep the evidence.** Keep raw sources intact, require exact quotes for extracted claims, and separate private notes from public files.
 3. **Close the loop.** Surface what was learned back to me and project agents before the next decision.
 
 ## Quick Start
 
-One agent (the Vault Keeper) edits the vault. Every other agent drops notes into `/vault-inbox/`. The human sets priorities and approves promotions.
+One agent (the Vault Keeper) edits the vault. Every other agent drops notes into `/vault-inbox/`. The human sets priorities. Clear ideas (70% certainty or higher) are promoted into 20 Knowledge/Ideas automatically, and ideas below 70% certainty go to the human in review batches. Merges, renames, deletions, and promotions into 40 Projects still need human approval.
 
 1. **Generate the vault:** Run `python 02-vault-architecture/create-vault.py ../my-vault` from the repo root. The [generator](02-vault-architecture/create-vault.py) creates the folder layout and starter notes. Ideas live in `20 Knowledge/Ideas`.
 2. **Configure privately:** Copy the templates you need from `02-vault-architecture/templates/`, and customize [config.example.json](02-vault-architecture/config.example.json) and [share-deny-list.example.md](02-vault-architecture/share-deny-list.example.md) locally.
-3. **Test a pipeline:** Start with the offline X quickstart in `04-source-pipelines/`. Live capture requires your own fetcher, OCR, and speech-to-text setup. Other source pipelines live in `04-source-pipelines/roadmap/`.
+3. **Test a pipeline:** Start with the offline X quickstart in `04-source-pipelines/`. Live capture requires your own fetcher, OCR, and speech-to-text setup. Other source pipelines are described in [03-other-pipelines-roadmap.md](04-source-pipelines/03-other-pipelines-roadmap.md).
 
 ## Status
 
 - **Shipped:** Vault generator, templates, intake and verification scripts, agent instructions, and the Voice DNA playbook (personal samples stay private).
-- **In progress:** Surfacing evidence back into daily briefs, weekly digests, and project reviews.
-- **Planned:** Video, newsletter, web page, and PDF pipelines.
+- **In progress:** Surfacing evidence back into daily briefs, weekly digests, and project reviews. Proactive resurfacing, through the 5-field Actionable Plays schema, the deterministic indexes (`Actionable Plays.md` and `Recent High-Signal Sources.md`), and the selective-read and conflict-check contract.
+- **Planned:** Automated YouTube and newsletter pipelines. Ad-hoc PDF filing with `.raw-source.md` sidecars, and ad-hoc web page filing, already work.
 
 ### Roadmap (v2)
 
@@ -42,12 +42,12 @@ Five milestones on the [closed-loop roadmap](01-philosophy/02-closed-loop.md):
 1. **Continuous learning:** Compare expected vs. actual outcomes at 30, 60, and 90 days, then update vault knowledge and agent rules.
 2. **Outcome and value tracking:** Track revenue, savings, time freed, deals won, and milestones by project, with an aggregate fallback when project-level numbers are noisy.
 3. **Automated agent evals:** Test filing accuracy, voice edits, and rule drift before and after every prompt or model change.
-4. **Proactive resurfacing:** Pull CRM context before meetings and relevant ideas when a project starts or stalls.
+4. **Proactive resurfacing (in progress):** Pull CRM context before meetings and relevant ideas when a project starts or stalls. Shipping now: the 5-field Actionable Plays schema (`domain`, `play_type`, `best_for`, `readiness`, `autonomy`), the deterministic indexes `Actionable Plays.md` and `Recent High-Signal Sources.md`, and the selective-read and conflict-check contract.
 5. **Quarterly "Delete and Redesign":** Audit calendars, inboxes, and agent logs to script or drop repeated manual work.
 
 ## Credits
 
-Adapted for AI agents from David Allen's Getting Things Done (GTD), Tiago Forte's PARA and Building a Second Brain, Niklas Luhmann's Zettelkasten, and Dan Martell's approach to personal and professional CRM.
+Adapted for AI agents from David Allen's Getting Things Done (GTD), Tiago Forte's PARA and Building a Second Brain, Niklas Luhmann's Zettelkasten, Dan Martell's approach to personal and professional CRM, and Andrej Karpathy's LLM Wiki.
 
 Independent, unofficial open-source project. Not affiliated with or endorsed by any of the authors or companies mentioned.
 

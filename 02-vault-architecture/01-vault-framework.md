@@ -17,7 +17,7 @@ How a personal vault can be organized, what each folder is for, the rules that k
 - Numbered folders run in the order a piece of information lives its life: capture (00), raw source (10), what it taught you (20), active work (40), people (50), ongoing duties (60), decisions and reviews (70), archive (90), and the machinery (99).
 - Raw sources are never overwritten. Summaries, ideas and decisions point back to them.
 - One editor writes to the vault. Everyone else drops notes in an intake folder.
-- Merges, renames, deletions, promotions and new top-level folders need the owner's OK.
+- Clear ideas (70% certainty or higher) are promoted into `20 Knowledge/Ideas` automatically. Ideas below 70% certainty go to the owner in review batches. Merges, renames, deletions, promotions into `40 Projects` and new top-level folders need the owner's OK.
 
 ## The three methods
 

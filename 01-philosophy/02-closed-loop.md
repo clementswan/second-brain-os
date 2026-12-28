@@ -20,7 +20,7 @@ Give each item one home. The inbox script checks for duplicates and files routin
 
 ## 3. Connect
 
-Frame a question I can answer at the weekly review. Scripts check links and exact passages behind each claim. The AI suggests one idea, a related person or a contradiction. I approve merges and promotions. Include the question and source links in the review.
+Frame a question I can answer at the weekly review. Scripts check links and exact passages behind each claim. The AI suggests one idea, a related person or a contradiction. Clear ideas (70% certainty or higher) are promoted into `20 Knowledge/Ideas` automatically, and ideas below 70% certainty come to me in review batches. I approve merges and promotions into projects. Include the question and source links in the review.
 
 A short [weekly learnings digest](../03-agent-os/04-scheduled-routines-and-upkeep.md) brings me the week's takeaways.
 

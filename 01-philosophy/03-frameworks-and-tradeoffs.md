@@ -8,7 +8,7 @@ share: shareable
 
 # Frameworks and tradeoffs
 
-I adapted parts of five methods for agents. The vault has one intake process and one editor. I approve each promotion into knowledge.
+I adapted parts of five methods for agents. The vault has one intake process and one editor. Clear ideas (70% certainty or higher) are promoted into `20 Knowledge/Ideas` automatically, and ideas below 70% certainty come to me in review batches. I still approve merges, renames, deletions and promotions into `40 Projects`.
 
 This is an independent, unofficial open-source project and is not affiliated with or endorsed by any of the authors or companies mentioned.
 
@@ -48,7 +48,7 @@ Give each idea one note. Explain how it supports or contradicts another. Keep ra
 
 ### What I drop or change for AI agents
 
-Generate stable IDs instead of assigning letters and numbers by hand. Agents draft cards, quote exact passages and suggest links. I check evidence and approve entries into Knowledge. The Vault Keeper files approved ideas in `20 Knowledge/Ideas`.
+Generate stable IDs instead of assigning letters and numbers by hand. Agents draft cards, quote exact passages and suggest links. I check evidence. The Vault Keeper files clear ideas (70% certainty or higher) in `20 Knowledge/Ideas` and sends ideas below 70% certainty to me in review batches.
 
 ### The tradeoffs
 
@@ -84,7 +84,7 @@ I keep a flat `index.md` out of Git. With thousands of raw sources, updating tha
 
 I use existing PARA folders and skip a separate `Syntheses` folder. I send tradeoffs and comparisons to `70 Decisions and Reviews`. For project analyses, I name the active project in `40 Projects`. If the script finds no matching folder, it uses `70 Decisions and Reviews`.
 
-I use a mechanical evidence gate. The script checks that a wikilink or full path in the analysis points to an existing note in `10 Sources` or `20 Knowledge`. It holds drafts without a valid citation. When the check passes, it sets `status: draft` and `ai_generated: true` and files the synthesis without waiting for me. The check confirms the citation exists. The claim still needs review. I approve each promotion into `20 Knowledge/Ideas`.
+I use a mechanical evidence gate. The script checks that a wikilink or full path in the analysis points to an existing note in `10 Sources` or `20 Knowledge`. It holds drafts without a valid citation. When the check passes, it sets `status: draft` and `ai_generated: true` and files the synthesis without waiting for me. The check confirms the citation exists. The claim still needs review. Clear ideas (70% certainty or higher) are promoted into `20 Knowledge/Ideas` automatically, and ideas below 70% certainty come to me in review batches.
 
 I include a free mechanical scan in the weekly digest. It checks for orphans, near-duplicate idea titles and stale active projects. I run semantic Wiki Lint with an LLM monthly, or early if Git records 15 or more new Knowledge notes in a week. I limit the review to notes touched in the last 30 days or linked to active projects. I ask for up to 5 high-impact items, or 0 if none qualify. These limits save tokens and prevent alert fatigue.
 

@@ -66,7 +66,7 @@ I run Wiki Lint as part of the monthly audit. Stage A is the mechanical scan. In
 
 Use scripts for hashes, routing by known type, link checks and counts. Prevent overlapping runs with a lock. Record the last successful item so a retry skips completed work. Preserve raw sources.
 
-Batch ambiguous items for the language model. Ask for a proposed destination, evidence and an explanation of uncertainty. Hold uncertain cases for review. The owner approves promotions. Follow the [agent contract](03-agent-read-and-write-contract.md).
+Batch ambiguous items for the language model. Ask for a proposed destination, evidence and an explanation of uncertainty. Hold uncertain cases for review. Clear ideas (70% certainty or higher) are promoted into `20 Knowledge/Ideas` automatically, and ideas below 70% certainty go to the owner in review batches. Merges, renames, deletions and promotions into `40 Projects` need the owner's approval. Follow the [agent contract](03-agent-read-and-write-contract.md).
 
 ## Decide when to report
 
