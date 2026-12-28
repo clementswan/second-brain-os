@@ -3,7 +3,7 @@ type: guide
 status: active
 share: shareable
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-28
 ---
 
 # Second Brain Vault Framework (Generic)
@@ -28,6 +28,51 @@ How a personal vault can be organized, what each folder is for, the rules that k
 | Personal CRM | One page per person and organization | `50 People and Organizations` |
 
 Plus a Getting Things Done habit: every inbox goes to zero, with a short daily check and a weekly review recorded in `70 Decisions and Reviews`.
+
+## Folder structure
+
+Names in angle brackets are placeholders for your own projects, topics and areas.
+
+```text
+vault/
+├── 00 Inbox/
+├── 10 Sources/
+│   ├── Articles/
+│   ├── Social Media/
+│   ├── Videos and Audio/
+│   ├── Visual References/
+│   ├── X/
+│   ├── YouTube/
+│   └── Other/
+├── 20 Knowledge/
+│   ├── Ideas/
+│   └── <topic-name>/
+├── 40 Projects/
+│   └── <project-name>/
+│       ├── Project Brief.md
+│       ├── Backlog.md
+│       └── Log.md
+├── 50 People and Organizations/
+│   ├── People/
+│   └── Organizations/
+├── 60 Responsibilities and Areas/
+│   └── <area-name>/
+├── 70 Decisions and Reviews/
+│   ├── Daily/
+│   ├── Decisions/
+│   ├── Opportunity Reviews/
+│   └── Weekly/
+├── 90 Archive/
+│   ├── Archived Ideas/
+│   ├── Cancelled Projects/
+│   └── Completed Projects/
+└── 99 System/
+    ├── Guides/
+    ├── Indexes/
+    ├── Scripts/
+    ├── Standards/
+    └── Templates/
+```
 
 ## What each folder is for, and what it is not for
 
