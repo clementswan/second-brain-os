@@ -91,3 +91,4 @@ Read the folders in numbered order, then follow one saved item from capture to d
 
 - [01-x-pipeline-quickstart.md](04-source-pipelines/01-x-pipeline-quickstart.md)
 - [02-x-stage-2-judgment.md](04-source-pipelines/02-x-stage-2-judgment.md)
+- [03-other-pipelines-roadmap.md](04-source-pipelines/03-other-pipelines-roadmap.md)
