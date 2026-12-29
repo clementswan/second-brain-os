@@ -10,6 +10,8 @@ share: shareable
 
 A monthly scorecard for a second brain. It asks one question: is the vault moving from recording what happened to helping decide and carry out what to do next? Score it once a month, during the monthly review, and compare it with the previous month.
 
+This is one worked example of the general pattern: [Give every system a scorecard, and rescore it in its review loop](07-scorecards-for-every-system.md). Use that pattern to build a scorecard for any other system.
+
 ## Where the dimensions come from
 
 McKinsey & Company describes an enterprise "second brain" as a system that "connects intelligence, decisions, and execution", and says "one of the biggest shifts in AI is moving from understanding what happened to deciding what to do next" ([McKinsey on X, Dec 20, 2026](https://x.com/McKinsey/status/2134700409570640310); the same post was published on [Nov 20, 2026](https://x.com/McKinsey/status/2123567062580703298)). Its chart, "What the enterprise's 'second brain' enables", contrasts traditional practices with an AI operating system:

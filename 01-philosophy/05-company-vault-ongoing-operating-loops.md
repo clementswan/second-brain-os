@@ -25,6 +25,7 @@ vasuman describes these as preparation and implementation. This guide turns them
 | 7. Skills and team training | Weekly corrections; monthly training review | Skill owner or department lead |
 | 8. Access and permissions | Monthly, and whenever people or agents join or leave | Company Vault Keeper |
 | 9. Cost, value and reuse | Quarterly | Company lead |
+| Monthly scorecard | Monthly, in the company vault's monthly review | Company Vault Keeper, with the company lead |
 
 ## 1. Keep process maps current
 
@@ -110,6 +111,13 @@ McKinsey describes an enterprise system that feeds results back and learns conti
 - **Work:** Compare results with the baseline and with the cost of running the system. A cheaper model is not cheaper overall if its errors create costly mistakes. Before building something new, check what can be reused. Check that company knowledge can still be exported or moved to another tool.
 - **Outputs:** A decision to continue, change, expand or stop each AI workflow, and an updated inventory of reusable components.
 - **Done when:** Each reviewed workflow has a recorded decision and the next business area, if any, reuses existing components or records why it needs new ones.
+
+## Monthly company vault scorecard
+
+- **Cadence:** Record the baseline when work on the company vault starts. Rescore every month in the company vault's monthly review.
+- **Owner role:** The company Vault Keeper collects the evidence and prepares the scores. The company lead reviews them and decides which moves to make.
+- **Work:** Give the company vault its own scorecard following [Give every system a scorecard, and rescore it in its review loop](07-scorecards-for-every-system.md). Base the dimensions on the McKinsey framework used in the [Second Brain Scorecard (Generic)](06-second-brain-scorecard.md) and the company's own principles, and adapt them to the company and the loops in this guide. Keep the company vault's scores and trend table separate from any personal second brain. Each month, rescore with the same methods, add the results and evidence to the trend table, and check the moves agreed at the previous review.
+- **Done when:** The monthly review records the current scores, the change since the previous review, and the top 3 moves to raise the lowest scores, each with an owner.
 
 ## Starting before a company vault exists
 

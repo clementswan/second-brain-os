@@ -75,6 +75,7 @@ List each inbox once with one owner and a status. All count toward Inbox Zero.
 9. Pull before each change. Never force-push. Stop on conflict.
 10. Use version history as the audit trail. Date each change. Never rewrite silently.
 11. Write the principle, delete the story. When a correction or a bad session leads to a new rule or note, keep the general principle and drop the incident details, so it still makes sense to someone who was not there. (From [unicode, Set Up Your Grok Bot Like the Team Does](https://x.com/unicodef1wn/status/2112574886421901822). Rules for running the assistants are in [Agent Operating Rules](../03-agent-os/10-agent-operating-rules.md).)
+12. Give every system a scorecard, and rescore it in its review loop. Set a baseline on day one, measure with evidence on a fixed cadence, and end each review with the top 3 moves to raise the lowest scores. See [System Scorecards](07-scorecards-for-every-system.md).
 
 ## Accountability model
 
