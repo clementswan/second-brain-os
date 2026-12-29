@@ -72,3 +72,5 @@ Reference structures to consult when designing a company knowledge base:
 
 - [GBrain](https://github.com/garrytan/gbrain) — open-source knowledge system.
 - [A company skill library needs 5 layers](https://x.com/shannholmberg/status/2092692219635597686) — Shann Holmberg. Five layers: one shared repository as the source of truth, discovery, loading skills with company context, improvement from real use, and review plus permissions.
+
+For the recurring work of building and maintaining a company knowledge base, see [Company Vault Ongoing Operating Loops](05-company-vault-ongoing-operating-loops.md), which builds on [vasuman's post about a company's first brain](https://x.com/vasuman/status/2123890481914638764).

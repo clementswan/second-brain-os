@@ -64,6 +64,7 @@ Read the folders in numbered order, then follow one saved item from capture to d
 - [02-closed-loop.md](01-philosophy/02-closed-loop.md)
 - [03-frameworks-and-tradeoffs.md](01-philosophy/03-frameworks-and-tradeoffs.md)
 - [04-personal-vs-company-brains.md](01-philosophy/04-personal-vs-company-brains.md)
+- [05-company-vault-ongoing-operating-loops.md](01-philosophy/05-company-vault-ongoing-operating-loops.md)
 
 ### `02-vault-architecture/`
 
