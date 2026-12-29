@@ -31,7 +31,7 @@ One agent (the Vault Keeper) edits the vault. Every other agent drops notes into
 
 ## Status
 
-- **Shipped:** Vault generator, templates, intake and verification scripts, agent instructions, and the Voice DNA playbook (personal samples stay private).
+- **Shipped:** Vault generator, templates, intake and verification scripts, agent instructions, and the Voice DNA playbook (personal samples stay private). Documented rules for cited answers with gap flags and for personal, business and shareable access tiers.
 - **In progress:** Surfacing evidence back into daily briefs, weekly digests, and project reviews. Proactive resurfacing, through the 5-field Actionable Plays schema, the deterministic indexes (`Actionable Plays.md` and `Recent High-Signal Sources.md`), and the selective-read and conflict-check contract.
 - **Planned:** Automated YouTube and newsletter pipelines. Ad-hoc PDF filing with `.raw-source.md` sidecars, and ad-hoc web page filing, already work.
 
@@ -48,6 +48,8 @@ Five milestones on the [closed-loop roadmap](01-philosophy/02-closed-loop.md):
 ## Credits
 
 Adapted for AI agents from David Allen's Getting Things Done (GTD), Tiago Forte's PARA and Building a Second Brain, Niklas Luhmann's Zettelkasten, Dan Martell's approach to personal and professional CRM, and Andrej Karpathy's LLM Wiki.
+
+[GBrain](https://github.com/garrytan/gbrain), Garry Tan's open-source knowledge system for AI agents, inspired the cited answers with explicit gap reporting and the scoped access tiers for personal, business and shareable notes.
 
 Independent, unofficial open-source project. Not affiliated with or endorsed by any of the authors or companies mentioned.
 

@@ -3,7 +3,7 @@ type: guide
 status: active
 share: shareable
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-28
 ---
 
 # Second Brain Standards (Generic)
@@ -56,7 +56,7 @@ A new standard needs the owner's OK. Record it in this list and in the vault's d
 
 ## 7. Company records
 
-- **Rule:** Each company has a record in the people-and-organizations folder and a company folder in the responsibilities-and-areas folder with Start Here, North Star, Plans, Logic and Reasoning, Decisions (with reasons) and History, written from the owner's point of view. Every note carries `share: shareable` or `share: personal`. An untagged note counts as personal, so default to personal unless the content is clearly shareable. Existing notes elsewhere are linked from the company's Start Here, not moved, unless the owner OKs a move. When a project finishes, add a dated summary to the company's History, put lasting decisions in Decisions and Logic and Reasoning, then archive the project.
+- **Rule:** Each company has a record in the people-and-organizations folder and a company folder in the responsibilities-and-areas folder with Start Here, North Star, Plans, Logic and Reasoning, Decisions (with reasons) and History, written from the owner's point of view. Every note carries `share: shareable`, `share: business` or `share: personal` (see [Access tiers](01-vault-framework.md#access-tiers)). An untagged note counts as personal, so default to personal unless the content is clearly shareable. Existing notes elsewhere are linked from the company's Start Here, not moved, unless the owner OKs a move. When a project finishes, add a dated summary to the company's History, put lasting decisions in Decisions and Logic and Reasoning, then archive the project.
 - **Why:** One place per company for why and what happened, so lessons outlive projects. A clear tag decides what may leave the personal vault.
 - **Chosen against:** Company knowledge inside project folders; one big company page; tagging shareable by default.
 - **Reconsider if:** A company gets its own vault and team, or two tag levels prove too coarse.
@@ -95,3 +95,5 @@ A new standard needs the owner's OK. Record it in this list and in the vault's d
 - **Why:** Anyone can be sent the generic layer as is, and nothing personal leaks by default.
 - **Chosen against:** Tagging by hand without a check; one mixed layer.
 - **Reconsider if:** The deny list is not kept up to date or shareable notes start drifting from their personal originals.
+
+The vault-wide access scheme extends these layers with `share: business` for notes belonging to one business, project or organization. Business notes are never publicly exported, and the system folder keeps its two layers. See [Access tiers](01-vault-framework.md#access-tiers).

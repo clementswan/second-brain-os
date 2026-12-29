@@ -96,6 +96,28 @@ vault/
 - One test: "Could I send this to a stranger as is?" Yes means Layer 1. No means Layer 2. A mixed note is split into a generic note and a short personal companion that links to it.
 - A leak-check script scans every shareable note for names on the personal deny list, emails, phone numbers and private links, and fails if it finds any. The deny list itself is a personal note.
 
+## Access tiers
+
+Adapted from the scoped access in [GBrain](https://github.com/garrytan/gbrain). Use the existing front matter field `share` to say who may read a note. This extends the two layers above to the whole vault without creating folders or moving notes.
+
+| Tier | What it may hold | Who may read it |
+|---|---|---|
+| `share: personal` | Private life, health, finances, journals, personal relationships and CRM details, private opinions, and any mixed or uncertain material | The owner, the Vault Keeper, and the owner's trusted personal assistants when a task requires it |
+| `share: business` | Internal plans, decisions, working files, customer or vendor details, and operating records for one business, project or organization | The owner, the Vault Keeper, and the owner's assistants assigned to that same business or project. The matching team may receive reviewed copies in its own workspace after the owner approves |
+| `share: shareable` | Generic guides, templates, prompts and lessons with no personal or business details | Anyone who receives the note, including outside assistants |
+
+Defaults and rules:
+
+- **Default to personal.** A missing, empty or unrecognized `share` value counts as personal. A folder location does not make a note business or shareable. Existing notes stay where they are and are not retagged in bulk.
+- **Scope business notes.** Add the name of one business, project or organization in the existing `project` field. If it is missing, treat the note as personal until the Vault Keeper identifies the scope. Keep `99 System` limited to personal and shareable notes.
+- **Derived notes keep the strictest tier.** A summary, index or handoff built from several notes is no more open than the most restricted note it uses, unless it is rewritten to remove the restricted material. Order from most to least restricted: personal, business, shareable.
+- **Sharing requires the owner's decision.** Business notes may be copied one way only to the matching organization's workspace or company vault, through the Publish Gate. Public export includes only notes explicitly marked `share: shareable`, after the leak check. Never publish business notes publicly.
+- **Changing a tier.** Only the owner decides to widen access; assistants propose the change through intake. Shareable notes must not link to personal or business notes.
+- **No secrets in any tier.** Never store passwords, tokens, secrets or full account numbers.
+- **Read access is not edit access.** Tiers are rules for assistants, not technical access controls. Use separate repositories and permissions when other people need access.
+
+See [Personal vs Company Brains](../01-philosophy/04-personal-vs-company-brains.md) for how the tiers apply to owners, volunteers and companies.
+
 ## The rules that hold it together
 
 - One assistant edits the vault.

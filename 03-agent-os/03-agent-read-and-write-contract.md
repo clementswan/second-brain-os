@@ -2,7 +2,7 @@
 type: standard
 status: active
 created: 2026-12-25
-updated: 2026-12-27
+updated: 2026-12-28
 share: shareable
 ---
 
@@ -14,7 +14,17 @@ Check the vault selectively, not on every trivial turn. Read the vault when a ta
 
 If the vault is unreachable, say so in one line before starting the task. Never guess what a note says.
 
-Keep personal and company brains strictly separated. Never copy personal facts into an organization vault or business facts into a personal vault.
+Keep personal and company brains strictly separated. Never copy personal facts into an organization vault or business facts into a personal vault. Check each note's access tier before using it in an answer, handing it to another assistant or sharing it: see [Access tiers](../02-vault-architecture/01-vault-framework.md#access-tiers).
+
+## Cited answers with gap flags
+
+Adapted from [GBrain](https://github.com/garrytan/gbrain). Every assistant answering from the vault follows these rules:
+
+1. **Cite each claim.** Name the exact note that supports it, as a wikilink containing the full vault path of the note (optionally with a heading), or give that path. Open the note and confirm it says what you claim. Mark your own inference as inference, separate from what the notes say.
+2. **Flag missing information.** Say plainly which part of the question the notes do not answer. If a search found nothing, name the indexes, searches or scopes checked; a search miss does not prove the knowledge does not exist.
+3. **Flag stale information.** If a note is past its review date, has been superseded, or describes time-sensitive facts (such as status, prices, schedules or contact details) that may have changed, say so and give the note's `updated` date. If there is no `updated` date, give another recorded date and say which one it is, or say that the date is unknown.
+4. **Flag conflicts.** If notes disagree with each other or with what the owner says, cite each version and explain the difference. Do not silently pick one.
+5. **Do not guess.** Never fill a gap from memory and present it as vault knowledge. Cite only notes the recipient is allowed to read, and do not reveal restricted content through citations or gap descriptions.
 
 ## Flagging conflicts
 

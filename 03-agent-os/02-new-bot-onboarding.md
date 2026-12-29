@@ -2,7 +2,7 @@
 type: guide
 status: active
 created: 2026-12-25
-updated: 2026-12-26
+updated: 2026-12-28
 share: shareable
 ---
 
@@ -25,7 +25,7 @@ Record the purpose, reporting role, tools, read scope, expected output and compl
 
 ## 3. Test the intake path
 
-Follow the [read and write contract](03-agent-read-and-write-contract.md). Read the latest decision, brief and log. Cite stable IDs. Send one vault-intake note per item to `/vault-inbox/` as `YYYY-MM-DD - sender - title.md`.
+Follow the [read and write contract](03-agent-read-and-write-contract.md). Read the latest decision, brief and log. Cite stable IDs, follow its rules for cited answers and gap flags, and respect each note's access tier. Send one vault-intake note per item to `/vault-inbox/` as `YYYY-MM-DD - sender - title.md`.
 
 Set `share: personal`. Include project, date, source and type. Use `source` for an original and `continuity` for a handoff. For CRM drops, include available contact details, addresses and stated preferences with dates and sources. Leave unknown fields blank.
 

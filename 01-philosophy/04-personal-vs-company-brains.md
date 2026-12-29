@@ -2,7 +2,7 @@
 type: guide
 status: active
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-28
 share: shareable
 ---
 
@@ -56,3 +56,12 @@ My position, strategy and timing stay in my vault.
 At the **Publish Gate**, I decide what to share and when. Nothing syncs automatically from my vault to the organization's knowledge base.
 
 [Project to Company Graduation](../02-vault-architecture/05-project-to-company-graduation.md) explains when and how to move the folder.
+
+## Applying access tiers
+
+Use the tiers in [Access tiers](../02-vault-architecture/01-vault-framework.md#access-tiers). My private notes are personal in every role.
+
+- **Owner or primary driver:** Mark internal work for a business I drive as `share: business`, with the business or project named in `project`. Copy approved notes one way to that business's own vault when its team needs them.
+- **Volunteer, advisor or board member:** Keep official records in the organization's workspace. My own preparation notes stay personal by default. Use `share: business` for a proposal intended only for that organization, and share it only through the Publish Gate.
+- **Employee:** Keep company records in the company vault. Keep only personal lessons and commitments on my side.
+- **Anyone:** Generic material with no personal or business details can be `share: shareable`.

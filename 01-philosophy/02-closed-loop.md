@@ -2,7 +2,7 @@
 type: guide
 status: active
 created: 2026-12-25
-updated: 2026-12-26
+updated: 2026-12-28
 share: shareable
 ---
 
@@ -45,3 +45,5 @@ Five milestones move v2 toward a full AI operating system built around my judgme
 3. **Automated agent evaluations.** Keep small test sets with approved answers for past filing decisions, voice edits and rule drift. Run identical tests before and after each prompt or model change. Compare accuracy by category.
 4. **Proactive resurfacing.** Have the agent bring me relevant CRM notes before meetings. Send related knowledge and ideas directly to the project lead agent when a project starts or stalls.
 5. **Quarterly "Delete and Redesign" process mining.** Each quarter, check my calendar entries, inbox history and agent logs for repeated manual work. With my approval, the agent scripts the whole process or removes the step.
+
+**Documented now:** [Cited answers with gap flags](../03-agent-os/03-agent-read-and-write-contract.md#cited-answers-with-gap-flags) and [access tiers](../02-vault-architecture/01-vault-framework.md#access-tiers), adapted from [GBrain](https://github.com/garrytan/gbrain). Future automated agent evaluations can include both rules.
