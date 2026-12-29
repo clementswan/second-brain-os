@@ -51,4 +51,4 @@ For each item:
 
 ## Learned Preferences
 
-Add durable preference rules here before copying general rules into [the judgment guide](../../04-source-pipelines/02-x-stage-2-judgment.md).
+Add durable preference rules here before copying general rules into [the judgment guide](../../04-source-pipelines/01-x-pipeline.md#stage-2---judgment).

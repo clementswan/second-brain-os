@@ -33,7 +33,7 @@ Keep the language-model assistant out of repetitive local and web loops. Use the
 
 Run each batch in four stages:
 
-1. Use your own Stage 1A fetcher. Follow the [X capture contract](../04-source-pipelines/01-x-pipeline-quickstart.md).
+1. Use your own Stage 1A fetcher. Follow the [X capture contract](../04-source-pipelines/01-x-pipeline.md#stage-1---capture-and-enrichment).
 2. Supply OCR and transcripts, run x-source-build and inspect the handoff manifest.
 3. **Offline batch judgment.** A coding agent reads the bundle offline, with no network or API calls, and returns one decision file. Items at 70% certainty or higher are filed. Items under 70% go to the owner's review queue in batches, and only after the safety net confirms that the thread, top responses and parent posts were checked. Excluded categories, such as politics, are skipped and left untouched in the source account.
 4. **Deterministic cleanup and ledger updates.** After the filing and claim checks, run `x-post-batch plan --stage2 stage2.json --manifest RUN/handoff-manifest.json --out delete-plan.json`, adding `--hold-ids ID,ID` for failed checks. It sorts every bookmark into one of four buckets (remove, kept excluded category, kept for review, kept on hold) and stops if the buckets overlap or miss an ID. After explicit owner approval, the operator removes the planned bookmarks in one batched API pass. Finally, `x-post-batch record --plan delete-plan.json --results delete-results.json --batch-label "Batch N" --ledger ledger.jsonl --inventory INV.csv --review-queue queue.md` updates the removal ledger, the inventory and the review queue. It records only confirmed removals and never adds the same removal twice, so it is safe to rerun. Neither cleanup command contacts the social network.

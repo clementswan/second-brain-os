@@ -52,9 +52,9 @@ share: shareable
 
 ## Extraction Requirements
 
-For X sources, follow [the X quickstart](../../04-source-pipelines/01-x-pipeline-quickstart.md) before marking the source enriched or ready for review. Identify the semantic primary source and inspect quoted posts, X Articles, external links, threads, substantive replies, and media rather than relying on URL order or wrapper text.
+For X sources, follow [X capture and enrichment](../../04-source-pipelines/01-x-pipeline.md#stage-1---capture-and-enrichment) before marking the source enriched or ready for review. Identify the semantic primary source and inspect quoted posts, X Articles, external links, threads, substantive replies, and media rather than relying on URL order or wrapper text.
 
-For X bookmarks, also follow [the judgment guide](../../04-source-pipelines/02-x-stage-2-judgment.md). A bookmark is a possible interest signal, not confirmed user intent.
+For X bookmarks, also follow [the judgment guide](../../04-source-pipelines/01-x-pipeline.md#stage-2---judgment). A bookmark is a possible interest signal, not confirmed user intent.
 
 ## Source Information
 

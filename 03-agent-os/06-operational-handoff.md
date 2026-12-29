@@ -43,7 +43,7 @@ A template for the one note a new assistant or person reads to take over operati
 - For web and social sources, inspect the whole thread or article, quoted and replied context, linked pages and media, not only the first post.
 - Assistants hand material to the vault keeper through the intake folder. They do not write to the vault.
 - Do not store credentials in the vault, in version control, in reports, in prompts or in logs.
-- Supply a fetcher and media processing for [X intake](../04-source-pipelines/01-x-pipeline-quickstart.md). Review the manifest, verify claims and approve any cleanup separately.
+- Supply a fetcher and media processing for [X intake](../04-source-pipelines/01-x-pipeline.md). Review the manifest, verify claims and approve any cleanup separately.
 
 ## Maintenance
 
