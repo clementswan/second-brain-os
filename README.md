@@ -85,6 +85,7 @@ Read the folders in numbered order, then follow one saved item from capture to d
 - [07-calendar-integration-rules.md](03-agent-os/07-calendar-integration-rules.md)
 - [08-work-log-template.md](03-agent-os/08-work-log-template.md)
 - [09-bot-backups-refreshes-and-designer.md](03-agent-os/09-bot-backups-refreshes-and-designer.md)
+- [10-agent-operating-rules.md](03-agent-os/10-agent-operating-rules.md)
 
 ### `03-agent-os/voice-dna/`
 
