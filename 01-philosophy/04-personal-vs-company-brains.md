@@ -65,3 +65,10 @@ Use the tiers in [Access tiers](../02-vault-architecture/01-vault-framework.md#a
 - **Volunteer, advisor or board member:** Keep official records in the organization's workspace. My own preparation notes stay personal by default. Use `share: business` for a proposal intended only for that organization, and share it only through the Publish Gate.
 - **Employee:** Keep company records in the company vault. Keep only personal lessons and commitments on my side.
 - **Anyone:** Generic material with no personal or business details can be `share: shareable`.
+
+## Company knowledge base references
+
+Reference structures to consult when designing a company knowledge base:
+
+- [GBrain](https://github.com/garrytan/gbrain) — open-source knowledge system.
+- [A company skill library needs 5 layers](https://x.com/shannholmberg/status/2092692219635597686) — Shann Holmberg. Five layers: one shared repository as the source of truth, discovery, loading skills with company context, improvement from real use, and review plus permissions.
