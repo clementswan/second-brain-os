@@ -55,7 +55,7 @@ Check whether the [closed loop](../01-philosophy/02-closed-loop.md) serves the N
 
 Ask the Vault Keeper to file a dated note in `70 Decisions and Reviews/` with four parts.
 
-1. **North Star scorecard.** Count days when all inboxes reached zero, successful searches out of searches tested, broken links, complete CRM records out of records reviewed and active projects with links to relevant knowledge out of all active projects. Mark missing data as unknown.
+1. **North Star scorecard.** Count days when all inboxes reached zero, successful searches out of searches tested, broken links, complete CRM records out of records reviewed and active projects with links to relevant knowledge out of all active projects. Mark missing data as unknown. Also score the second brain with the [Second Brain Scorecard](../01-philosophy/06-second-brain-scorecard.md), using the same measures as the previous month, and add the new scores to its month-over-month trend table.
 2. **Decisions and outcomes.** List the saved decisions, ideas and CRM records that led to action or value this month. Link each to the result. List the records that went unused.
 3. **Friction and “delete” list.** Count repeated approvals, questions the owner had to answer again and manual steps. For each, propose a script, a rule or removal of the step.
 4. **Top 3 “10x” upgrades.** Rank up to three changes for next month by expected impact and effort. Record the owner's decision to approve, defer or reject each one. Also flag any bot action that departed from an approved rule and link to the log.
