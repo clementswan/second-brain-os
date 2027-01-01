@@ -8,20 +8,26 @@ share: shareable
 
 # Other pipelines roadmap
 
-This page covers the source types beyond the [X Pipeline](01-x-pipeline.md) and the [Google Account Pipeline](02-google-account-pipeline.md) (Gmail, Calendar and Drive). It separates what already works from what is still planned.
+This page covers capture for sources beyond the [X Pipeline](01-x-pipeline.md), the [Google Account Pipeline](02-google-account-pipeline.md) and the [Newsletters Pipeline](04-newsletters-pipeline.md). Every channel here follows [General Intake](00-general-intake.md).
 
 ## Already works
 
-- **PDFs, ad hoc.** A PDF sent in by hand is filed as a source note, with the extracted text kept beside it in a `.raw-source.md` sidecar. The original stays intact. Quotations and table units are checked against the rendered page, with page numbers.
-- **Web pages, ad hoc.** A web page sent in by hand is filed as a source note with its canonical URL, retrieval date and page text. Quoted passages are checked against that saved version, and later changes are flagged.
+- **PDFs, ad hoc.** Keep the extracted text in a `.raw-source.md` sidecar beside the intact original. Check extracted quotations and table units against the rendered page, with page numbers.
+- **Web pages, ad hoc.** Save the canonical URL and retrieval date with the page text, and flag later changes to the web page.
+- **Newsletters, manual or assistant drops.** See [Newsletters Pipeline](04-newsletters-pipeline.md).
 
-Both follow the same evidence rule as X intake. Cite verbatim evidence. Send incomplete captures and decisions below 70% certainty to the owner.
+## One-off links and files from chat
 
-- **Newsletters, manual or assistant drops.** File the full issue and follow its content links using [Newsletters Pipeline](04-newsletters-pipeline.md) and [Idea extraction fidelity](../01-philosophy/08-methods.md#idea-extraction-fidelity).
+Capture a directly sent link or file with the capture guide for its type. For other files, extract the readable text into a sidecar and keep the original. Keep the owner's accompanying message beside the source, separate from the source's own text.
+
+## YouTube and podcasts
+
+Save the title or episode details and the description. For linked media, the transcription options are under [X Pipeline - Stage 1A](01-x-pipeline.md#stage-1a---supply-a-fetcher).
+
+- **YouTube:** Save the video ID and keep timestamps on captions or transcripts, so each claim can be checked against the spoken passage.
+- **Podcasts:** Verify the exact episode before saving its transcript.
 
 ## Still planned
 
-- **Automated YouTube.** Save the video ID, description, captions and timestamped transcript through official APIs only, with no approach that puts the owner's accounts at risk of a ban. Check each claim against the spoken passage and its timestamp.
-- **Automated newsletters.** Mail and newsletter extraction already runs through [the Google Account Pipeline](02-google-account-pipeline.md#mail). A fully automated newsletter workflow remains planned. When built, it must follow the active newsletter rules and save the original message, issue date and all linked content in private storage. Separate author statements from sponsorships and quoted material.
-
-The planned pipelines keep the same evidence rule. Cite verbatim evidence. Send incomplete captures and decisions below 70% certainty to the owner.
+- **Automated YouTube.** Automatically save videos through official APIs only, with no approach that puts the owner's accounts at risk of a ban.
+- **Automated newsletters.** See [Newsletters Pipeline](04-newsletters-pipeline.md#automated-newsletter-sweeps---planned). Save any automated newsletter data in private storage.

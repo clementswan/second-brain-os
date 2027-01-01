@@ -103,3 +103,12 @@ A new standard needs the owner's OK. Record it in this list and in the vault's d
 - **Reconsider if:** The deny list is not kept up to date or shareable notes start drifting from their personal originals.
 
 The vault-wide access scheme extends these layers with `share: business` for notes belonging to one business, project or organization. Business notes are never publicly exported, and the system folder keeps its two layers. See [Access tiers](01-vault-framework.md#access-tiers).
+
+## 13. Reference many, document once
+
+- **Rule:** Every idea exists once and every rule exists once. Other notes and documents link to that one place instead of restating it. When an idea or rule changes, change the original.
+- **Why:** Copies drift apart, and a rule stored in only one channel's guide never reaches the people or assistants working on other channels.
+- **Chosen against:** Repeating shared rules in every pipeline guide; summarizing the same rule in several places.
+- **Reconsider if:** Readers cannot find the original. Improve the links or organization rather than copying the content.
+
+Added January 1, 2027, with the owner's approval.

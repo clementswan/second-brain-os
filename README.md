@@ -34,7 +34,7 @@ One agent (the Vault Keeper) edits the vault. Every other agent drops notes into
 - **Shipped:** Vault generator, templates, intake and verification scripts, agent instructions, and the Voice DNA playbook (personal samples stay private). Documented rules for cited answers with gap flags and for personal, business and shareable access tiers.
 - **In progress:** Surfacing evidence back into daily briefs, weekly digests, and project reviews. Proactive resurfacing, through the 5-field Actionable Plays schema, the deterministic indexes (`Actionable Plays.md` and `Recent High-Signal Sources.md`), and the selective-read and conflict-check contract.
 - **In progress:** [Google account pipeline](04-source-pipelines/02-google-account-pipeline.md): mail extraction and archiving are live; Calendar and Drive are planned.
-- **Active:** Manual newsletters and newsletter drops, using the shared idea extraction rules.
+- **Active:** Manual newsletters and newsletter drops, using [General Intake](04-source-pipelines/00-general-intake.md).
 - **Planned:** Automated YouTube and fully automated newsletter pipelines. Ad-hoc PDF filing with `.raw-source.md` sidecars, and ad-hoc web page filing, already work.
 
 ### Roadmap (v2)
@@ -100,6 +100,7 @@ Read the folders in numbered order, then follow one saved item from capture to d
 
 ### `04-source-pipelines/`
 
+- [00-general-intake.md](04-source-pipelines/00-general-intake.md)
 - [01-x-pipeline.md](04-source-pipelines/01-x-pipeline.md)
 - [02-google-account-pipeline.md](04-source-pipelines/02-google-account-pipeline.md)
 - [03-other-pipelines-roadmap.md](04-source-pipelines/03-other-pipelines-roadmap.md)

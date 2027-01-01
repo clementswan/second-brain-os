@@ -28,17 +28,13 @@ Read each message and pull out anything that needs the owner's decision, reply o
 
 ### 2. Extract lasting knowledge and contacts
 
-- Write lasting knowledge as vault-intake notes containing the full text, sender, date and links, then file them into the destination vault. Keep the original source content intact and separate interpretation from quotations.
-- Every assistant that drops a newsletter or an email containing lasting knowledge must include the full message and every linked URL from the original email, with its label, not only the Gmail link. If a drop omits these, the Vault Keeper retrieves them from the original message before extracting ideas.
-- For every newsletter and every email with lasting knowledge, apply [Idea extraction fidelity](../01-philosophy/08-methods.md#idea-extraction-fidelity). These rules are active now for manual filing and assistant drops.
-- Follow [Newsletters Pipeline](04-newsletters-pipeline.md) for newsletters. Separate the author's statements from sponsorships and quoted material. In news roundups, keep only time-bound news as source-only and extract every reusable tactic as an idea, with no cap per email or issue.
-- Before completing filing, run `python 04-source-pipelines/scripts/check_source_link_capture.py --vault VAULT --strict "SOURCE_NOTE.md"` for each filed newsletter or knowledge email. Resolve uncaptured links, record unreachable links and log skipped links as described in the shared rules.
+- Write lasting knowledge as vault-intake notes and file them into the destination vault. Capture every newsletter and knowledge email with [Newsletters Pipeline - Stage 1](04-newsletters-pipeline.md#stage-1---capture), then digest it with [General Intake - Stage 2](00-general-intake.md#stage-2---digestion).
 - Add contact details, such as email addresses and phone numbers, to the CRM of the destination vault. Record only what the mail states or plainly shows.
 - For a company mailbox, deliver the knowledge and contacts to the company vault and its lead.
 
 ### 3. Archive after extraction
 
-Archive only after the message's tasks, knowledge and contacts have been extracted and confirmed in their destination. For newsletters and emails filed as knowledge sources, first complete the link completeness check above. Never delete mail. Archiving can be undone.
+Archive only after the message's tasks, knowledge and contacts have been extracted and confirmed in their destination. For newsletters and emails filed as knowledge sources, first complete the [link completeness check](00-general-intake.md#checks). Never delete mail. Archiving can be undone.
 
 Never archive:
 
@@ -67,6 +63,6 @@ Planned. Read upcoming events and send them to the chief of staff's brief. Add r
 
 ## Drive - Roadmap
 
-Planned. Read selected Google Drive documents and file them as source notes, keeping the full text, author, date and a link to the original document. Leave the original files in place and do not change their sharing. Route company documents to the company vault.
+Planned. Read selected Google Drive documents into source notes and process them with [General Intake](00-general-intake.md). Leave the original files in place and do not change their sharing. Route company documents to the company vault.
 
 See also [X Pipeline](01-x-pipeline.md) and [Other Pipelines Roadmap](03-other-pipelines-roadmap.md).
