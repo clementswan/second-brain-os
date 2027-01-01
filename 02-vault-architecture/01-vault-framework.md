@@ -160,5 +160,5 @@ If nothing fits, do not create a new top-level folder. Ask the owner. A new root
 6. **Give every record a permanent ID,** so renames and reorganizations never break links or history.
 7. **Use version history as the audit trail.** Never rewrite history.
 8. **No secrets and no full account numbers anywhere.** People pages hold contact details (email, phone, street address), clear stated preferences and history, because a CRM that cannot contact anyone is not useful. For a company, HR and customer data need their own access rules.
-9. **Keep one knowledge base per company, separate from the personal vault.** Company material moves one way, only for notes tagged `share: shareable`.
+9. **Keep one knowledge base per company, separate from the personal vault.** Under [Access tiers](01-vault-framework.md#access-tiers), `share: business` notes move one way to the matching company vault, with the owner approving each note. The owner also approves each `share: shareable` note copied there; personal and untagged notes are never copied. Public exports remain limited to `share: shareable` notes that pass the leak check.
 10. **Review regularly.** A daily check and a weekly review keep the inboxes at zero and catch drift.

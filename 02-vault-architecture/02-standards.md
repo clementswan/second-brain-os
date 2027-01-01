@@ -63,7 +63,7 @@ A new standard needs the owner's OK. Record it in this list and in the vault's d
 
 ## 8. Separate company vaults
 
-- **Rule:** The personal vault is for one person only. As a company grows with employees and partners, it gets its own separate vault as its source of truth. The company folder in the personal vault stays the master copy for shareable content, which is copied one way out to the company vault. Personal notes stay in the personal vault and are never copied.
+- **Rule:** The personal vault is for one person only. As a company grows with employees and partners, it gets its own separate vault as its source of truth. The company folder in the personal vault stays the master copy for content copied one way out to the company vault. Under [Access tiers](01-vault-framework.md#access-tiers), `share: business` notes go one way to the matching company vault, with the owner approving each note; `share: shareable` notes follow the same per-note approval. Personal notes, including untagged notes, stay in the personal vault and are never copied.
 - **Why:** It keeps personal material private, gives staff and partners a clean source of truth, and keeps one master copy.
 - **Chosen against:** Giving staff access to parts of the personal vault; editing company vaults directly and syncing back; one shared vault for all companies.
 - **Reconsider if:** A company team needs to edit its vault directly at a scale where a one-way copy breaks.
