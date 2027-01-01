@@ -2,7 +2,7 @@
 type: guide
 status: active
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2027-01-01
 share: shareable
 ---
 
@@ -87,6 +87,8 @@ I use existing PARA folders and skip a separate `Syntheses` folder. I send trade
 I use a mechanical evidence gate. The script checks that a wikilink or full path in the analysis points to an existing note in `10 Sources` or `20 Knowledge`. It holds drafts without a valid citation. When the check passes, it sets `status: draft` and `ai_generated: true` and files the synthesis without waiting for me. The check confirms the citation exists. The claim still needs review. Clear ideas (70% certainty or higher) are promoted into `20 Knowledge/Ideas` automatically, and ideas below 70% certainty come to me in review batches.
 
 I include a free mechanical scan in the weekly digest. It checks for orphans, near-duplicate idea titles and stale active projects. I run semantic Wiki Lint with an LLM monthly, or early if Git records 15 or more new Knowledge notes in a week. I limit the review to notes touched in the last 30 days or linked to active projects. I ask for up to 5 high-impact items, or 0 if none qualify. These limits save tokens and prevent alert fatigue.
+
+I also borrow from [ai-memory](https://github.com/akitaonrails/ai-memory). A date and a named source make it easier to decide which claims to check first. A local script can flag overdue dates and explicit conflicts, but a reader still has to weigh the evidence.
 
 ### The tradeoffs
 

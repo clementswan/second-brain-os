@@ -3,7 +3,7 @@ type: guide
 status: active
 share: shareable
 created: 2026-12-20
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Second Brain Standards (Generic)
@@ -74,6 +74,12 @@ A new standard needs the owner's OK. Record it in this list and in the vault's d
 - **Why:** A CRM that cannot contact anyone is not useful. Narrow access keeps the sensitive parts safe.
 - **Chosen against:** A no-contact-details default chosen by the assistant rather than the owner; guessing traits from thin evidence.
 - **Reconsider if:** A person asks for their details to be removed, or a page holds data the owner never gave.
+
+### Optional evidence fields for any note
+
+- `stale_after` takes a date in `YYYY-MM-DD` format. Recheck the claim after that day.
+- `verified` records a check, for example `2026-12-31 by signed agreement`. Leave it blank if no one checked.
+- `contradicts` takes a YAML list of quoted wikilinks to conflicting notes. Remove a pair after documenting the resolution.
 
 ## 10. Ideas
 

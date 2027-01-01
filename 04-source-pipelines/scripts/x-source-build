@@ -589,6 +589,9 @@ def cmd_check(a):
         fm_txt, _, body = t[4:].partition("\n---") if t.startswith("---\n") else ("", "", t)
         fm = {m.group(1): m.group(2).strip() for m in re.finditer(r"^([A-Za-z0-9_]+):\s*(.*)$", fm_txt, re.M)}
         for k in keys:
+            # Optional review metadata can be absent or blank until a human checks the fact.
+            if k in {"stale_after", "verified", "contradicts"}:
+                continue
             if k not in fm: errs.append(f"missing field {k}")
             elif fm[k] in ("", '""', "~", "null", "None", "TBD"): errs.append(f"blank field {k} (write unknown)")
         for s in SECTIONS:

@@ -46,6 +46,8 @@ status: active
 created: 2026-12-25
 updated: 2026-12-25
 share: shareable
+stale_after: ""  # YYYY-MM-DD
+verified: ""  # YYYY-MM-DD by <who/source>
 ---
 
 # Source Title

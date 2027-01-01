@@ -48,9 +48,11 @@ Five milestones on the [closed-loop roadmap](01-philosophy/02-closed-loop.md):
 
 ## Credits
 
-Adapted for AI agents from David Allen's Getting Things Done (GTD), Tiago Forte's PARA and Building a Second Brain, Niklas Luhmann's Zettelkasten, Dan Martell's approach to personal and professional CRM, and Andrej Karpathy's LLM Wiki.
+Adapted for AI agents from David Allen's Getting Things Done (GTD), Tiago Forte's PARA and Building a Second Brain, Niklas Luhmann's Zettelkasten, Dan Martell's approach to personal and professional CRM, and [Andrej Karpathy's LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 
 [GBrain](https://github.com/garrytan/gbrain), Garry Tan's open-source knowledge system for AI agents, inspired the cited answers with explicit gap reporting and the scoped access tiers for personal, business and shareable notes.
+
+[ai-memory](https://github.com/akitaonrails/ai-memory), Fabio Akita's local memory tool for coding agents, served as a design reference for the optional freshness and provenance fields (`stale_after`, `verified`), declared `contradicts` links, and deterministic stale-fact, broken-link, and conflict checks.
 
 Independent, unofficial open-source project. Not affiliated with or endorsed by any of the authors or companies mentioned.
 

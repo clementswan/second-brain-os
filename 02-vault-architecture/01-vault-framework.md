@@ -3,7 +3,7 @@ type: guide
 status: active
 share: shareable
 created: 2026-12-20
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Second Brain Vault Framework (Generic)
@@ -128,6 +128,10 @@ See [Personal vs Company Brains](../01-philosophy/04-personal-vs-company-brains.
 - Every note has a stable ID in its front matter, so renaming or moving a file never breaks its history.
 - Everything filed goes through the intake folder (assistants) or the vault inbox (owner). When it belongs to a project, the vault keeper adds a dated line to that project's log.
 - Version history is the audit trail. File names must be valid on every operating system you use, checked by a script.
+
+## Keeping facts current
+
+Use `stale_after` for the last reliable date (`YYYY-MM-DD`) and `verified` for the last actual check (`YYYY-MM-DD by <who/source>`). Leave either empty when unknown. Use an optional `contradicts` list of quoted wikilinks to keep both sides of a disagreement visible until someone reviews the evidence.
 
 ## Where does it go? A quick test
 

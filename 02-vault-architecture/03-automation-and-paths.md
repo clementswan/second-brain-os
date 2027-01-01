@@ -3,7 +3,7 @@ type: guide
 status: active
 share: shareable
 created: 2026-12-20
-updated: 2026-12-23
+updated: 2027-01-01
 ---
 
 # Second Brain Automation and Path Conventions (Generic)
@@ -26,6 +26,14 @@ Automation accepts the vault path as an explicit argument whenever practical. Th
 - Backup and restore scripts protect the index.
 - Capture and enrichment scripts for web and social sources must preserve canonical source identity and the extraction rules in the source template and the extraction guide.
 - A filename check script and a leak-check script run before every commit. Unit tests cover both.
+
+## Local search and review
+
+Keep a rebuildable SQLite FTS5 index outside the vault. After a successful filing batch, run one incremental update. Compare content hashes, reindex changed notes and remove missing paths. Skip dry runs and empty batches. Warn on failure and let filing finish. Retry the update once the index is writable.
+
+Match exact identifiers and titles first. Require all query terms in one chunk (AND), then try OR only on zero hits. Preserve quoted phrases and explicit Boolean operators. Rank with BM25 and return one result per path. Include durable guides and exclude generated reports, templates and runtime folders.
+
+A read-only script can compare `stale_after` (`YYYY-MM-DD`) with the review date, show `verified` (`YYYY-MM-DD by <who/source>`) as provenance, and list open pairs from `contradicts` (quoted wikilinks). Count broken file links and total links, ignoring code examples and handling escaped table aliases. None of these checks needs a model.
 
 ## Script-first intake for social bookmarks
 

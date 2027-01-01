@@ -23,6 +23,8 @@ remaining: []  # plain steps to the milestone; each item has step, owner_minutes
 #     owner_minutes: 10
 #     lead_days: 1
 share: shareable
+stale_after: ""  # YYYY-MM-DD
+verified: ""  # YYYY-MM-DD by <who/source>
 ---
 
 # Project Name

@@ -6,6 +6,8 @@ updated: 2026-12-25
 topic:
 source_links: []
 share: shareable
+stale_after: ""  # YYYY-MM-DD
+verified: ""  # YYYY-MM-DD by <who/source>
 ---
 
 # Sentence title that states the claim

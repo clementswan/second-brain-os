@@ -2,7 +2,7 @@
 type: guide
 status: active
 created: 2026-12-25
-updated: 2026-12-26
+updated: 2027-01-01
 share: shareable
 ---
 
@@ -67,6 +67,10 @@ I run Wiki Lint as part of the monthly audit. Stage A is the mechanical scan. In
 Use scripts for hashes, routing by known type, link checks and counts. Prevent overlapping runs with a lock. Record the last successful item so a retry skips completed work. Preserve raw sources.
 
 Batch ambiguous items for the language model. Ask for a proposed destination, evidence and an explanation of uncertainty. Hold uncertain cases for review. Clear ideas (70% certainty or higher) are promoted into `20 Knowledge/Ideas` automatically, and ideas below 70% certainty go to the owner in review batches. Merges, renames, deletions and promotions into `40 Projects` need the owner's approval. Follow the [agent contract](03-agent-read-and-write-contract.md).
+
+## Weekly evidence checks
+
+Following [ai-memory](https://github.com/akitaonrails/ai-memory), review expired facts and declared contradictions alongside the broken-link count and percentage. Check both notes before closing a conflict. Record who or what verified a fact and when. Run the checks locally without a model. After filing, refresh the search index incrementally and report any failed update.
 
 ## Decide when to report
 
