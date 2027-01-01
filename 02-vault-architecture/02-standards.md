@@ -8,7 +8,7 @@ updated: 2027-01-01
 
 # Second Brain Standards (Generic)
 
-A set of short, written rules for running a personal vault with several assistants. Each rule has the same shape: the rule, why it exists, what it was chosen against, and when to reconsider it. Replace [Owner] with your name. Companion notes: [Second Brain North Star (Generic)](../01-philosophy/01-north-star.md), [Second Brain Frameworks and Tradeoffs (Generic)](../01-philosophy/03-frameworks-and-tradeoffs.md) and [Second Brain Vault Framework (Generic)](01-vault-framework.md).
+A set of short, written rules for running a personal vault with several assistants. Each rule has the same shape: the rule, why it exists, what it was chosen against, and when to reconsider it. Replace [Owner] with your name. Companion notes: [Second Brain North Star (Generic)](../01-philosophy/01-north-star.md), [Second Brain Methods (Generic)](../01-philosophy/08-methods.md) and [Second Brain Vault Framework (Generic)](01-vault-framework.md).
 
 A new standard needs the owner's OK. Record it in this list and in the vault's decision log, with the date and who approved it.
 

@@ -8,7 +8,7 @@ updated: 2027-01-01
 
 # Second Brain Vault Framework (Generic)
 
-How a personal vault can be organized, what each folder is for, the rules that keep several assistants consistent, and a quick test for where a note goes. Companion to [Second Brain North Star (Generic)](../01-philosophy/01-north-star.md) and [Second Brain Frameworks and Tradeoffs (Generic)](../01-philosophy/03-frameworks-and-tradeoffs.md).
+How a personal vault can be organized, what each folder is for, the rules that keep several assistants consistent, and a quick test for where a note goes. Companion to [Second Brain North Star (Generic)](../01-philosophy/01-north-star.md) and [Second Brain Methods (Generic)](../01-philosophy/08-methods.md).
 
 ## Plain-English summary
 

@@ -10,7 +10,7 @@ updated: 2026-12-28
 
 This guide defines my vault's purpose and rules. Replace [Owner] with your name and [Vault] with your vault's name. I keep names, accounts and approval history in a separate private note.
 
-[Second Brain Frameworks and Tradeoffs (Generic)](03-frameworks-and-tradeoffs.md) explains the methods. [Second Brain Vault Framework (Generic)](../02-vault-architecture/01-vault-framework.md) maps the folders.
+[Second Brain Methods (Generic)](08-methods.md) explains the methods. [Second Brain Vault Framework (Generic)](../02-vault-architecture/01-vault-framework.md) maps the folders.
 
 ## What [Vault] is for
 

@@ -69,6 +69,7 @@ Read the folders in numbered order, then follow one saved item from capture to d
 - [05-company-vault-ongoing-operating-loops.md](01-philosophy/05-company-vault-ongoing-operating-loops.md)
 - [06-second-brain-scorecard.md](01-philosophy/06-second-brain-scorecard.md)
 - [07-scorecards-for-every-system.md](01-philosophy/07-scorecards-for-every-system.md): give every system a scorecard and rescore it in its review loop
+- [08-methods.md](01-philosophy/08-methods.md)
 
 ### `02-vault-architecture/`
 
