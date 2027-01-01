@@ -2,7 +2,7 @@
 type: guide
 status: active
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 share: shareable
 ---
 
@@ -29,13 +29,16 @@ Read each message and pull out anything that needs the owner's decision, reply o
 ### 2. Extract lasting knowledge and contacts
 
 - Write lasting knowledge as vault-intake notes containing the full text, sender, date and links, then file them into the destination vault. Keep the original source content intact and separate interpretation from quotations.
-- For newsletters, also save linked articles that carry the useful content, and separate the author's statements from sponsorships and quoted material.
+- Every assistant that drops a newsletter or an email containing lasting knowledge must include the full message and every linked URL from the original email, with its label, not only the Gmail link. If a drop omits these, the Vault Keeper retrieves them from the original message before extracting ideas.
+- For every newsletter and every email with lasting knowledge, apply [Idea extraction fidelity](../01-philosophy/08-methods.md#idea-extraction-fidelity). These rules are active now for manual filing and assistant drops.
+- Follow [Newsletters Pipeline](04-newsletters-pipeline.md) for newsletters. Separate the author's statements from sponsorships and quoted material. In news roundups, keep only time-bound news as source-only and extract every reusable tactic as an idea, with no cap per email or issue.
+- Before completing filing, run `python 04-source-pipelines/scripts/check_source_link_capture.py --vault VAULT --strict "SOURCE_NOTE.md"` for each filed newsletter or knowledge email. Resolve uncaptured links, record unreachable links and log skipped links as described in the shared rules.
 - Add contact details, such as email addresses and phone numbers, to the CRM of the destination vault. Record only what the mail states or plainly shows.
 - For a company mailbox, deliver the knowledge and contacts to the company vault and its lead.
 
 ### 3. Archive after extraction
 
-Archive only after the message's tasks, knowledge and contacts have been extracted and confirmed in their destination. Never delete mail. Archiving can be undone.
+Archive only after the message's tasks, knowledge and contacts have been extracted and confirmed in their destination. For newsletters and emails filed as knowledge sources, first complete the link completeness check above. Never delete mail. Archiving can be undone.
 
 Never archive:
 

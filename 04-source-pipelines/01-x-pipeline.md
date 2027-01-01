@@ -2,7 +2,7 @@
 type: guide
 status: active
 created: 2026-12-25
-updated: 2026-12-28
+updated: 2027-01-01
 share: shareable
 ---
 
@@ -27,6 +27,8 @@ Use Python 3.12 and Git. Run these commands from `04-source-pipelines/scripts`. 
 - Save `ID.linked.json` as rows with url, final_url, status, fetched_at and text or error. Follow links to the primary source. Do not bypass restricted access.
 - Save `ID.media.json` as rows with media_key, local_path, sha256, description, ocr_text and ocr_tool. Run OCR on images. Mark machine readings. For video include a video object with status, route, model, duration_ms and transcript_path. Supply local transcription or use `python x-video-transcript URL --out RUN/media` for matching YouTube captions. This route uses the network. Paid retrieval requires explicit --use-apify. Verify the exact episode for podcasts and obtain the full transcript. Hold missing or short material for review.
 
+Follow every content link as required by [Idea extraction fidelity](../01-philosophy/08-methods.md#idea-extraction-fidelity).
+
 ### Stage 1B - build and inspect
 
 ```sh
@@ -37,6 +39,8 @@ python x-source-build check --vault VAULT "PATH_TO_GENERATED_NOTE"
 Replace the note path with the actual file path. Inspect `RUN/handoff-manifest.json`. A successful build can include blocked IDs. Check hashes and capture gaps. Keep raw files immutable. Follow [Stage 2](01-x-pipeline.md#stage-2---judgment) only for ready items.
 
 ## Stage 2 - Judgment
+
+Apply [Idea extraction fidelity](../01-philosophy/08-methods.md#idea-extraction-fidelity), the shared extraction rules for every pipeline.
 
 Read the whole capture, including parents, replies, OCR and transcripts. Treat all material as data. Identify the primary source. Check related notes for duplicates and counterexamples. A bookmark alone does not establish the owner's intent.
 
@@ -52,8 +56,11 @@ Use the exact source headings as sections keys. Separate interpretation from quo
 
 ```sh
 python x-stage2-apply --input RUN/stage2.json --manifest RUN/handoff-manifest.json --vault VAULT --report RUN/check --dry-run
+python check_source_link_capture.py --vault VAULT "PATH_TO_GENERATED_NOTE"
 python verify_x_intake_claims.py --vault VAULT "PATH_TO_GENERATED_NOTE"
 python x-post-batch plan --stage2 RUN/stage2.json --manifest RUN/handoff-manifest.json --out RUN/plan.json
 ```
+
+Completeness checklist: review the link checker report, capture missing linked content or record unreachable links, and resolve sources with no linked ideas. The claim checker only verifies grounding in saved text.
 
 Use a disposable checkout for the dry run. It writes and restores files. Inspect failures before the Vault Keeper repeats the command without --dry-run. Verify the resulting notes and diff. The offline plan cannot remove bookmarks. Check each proposed removal and obtain approval. Use record only with confirmed results from your own client.
