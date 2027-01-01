@@ -15,7 +15,7 @@ The methods a personal vault combines, each with what it is, the problem it solv
 - **Core ideas:** small notes with one idea each, written in your own words, linked to each other. The links do the work of combining ideas (Niklas Luhmann's slip box).
 - **Problem it solves:** ideas from different fields never meet, and saved material is not reused. Maintenance is the historic struggle.
 - **How a vault uses it:** evergreen one-idea notes in `20 Knowledge/Ideas`, linked from topic menus and maps in `20 Knowledge`. Raw sources stay in `10 Sources` and are linked, never rewritten.
-- **What to change from the textbook:** hang notes off topic menus instead of a numbered sequence. Use stable IDs in front matter so renames never break links. Let assistants draft notes while the owner approves filing batches.
+- **What to change from the textbook:** hang notes off topic menus instead of a numbered sequence. Use stable IDs in front matter so renames never break links. Let the assistant file ideas it is confident about (for example, at least 70% sure) and bring borderline ones to the owner as drafts with a recommendation.
 - **Weak spots to watch:** cluster notes that grow far past one screen, folders with similar names that cause misfiling, and batch approval becoming a bottleneck.
 
 ## PARA
