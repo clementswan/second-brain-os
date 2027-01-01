@@ -80,7 +80,7 @@ vault/
 |---|---|---|
 | `00 Inbox` | Quick captures you jot down yourself. Assistants do not write here. They drop files in an intake folder outside the vault. | Anything confirmed. Nothing stays here once filed |
 | `10 Sources` | Raw originals: posts, articles, videos, transcripts, emails, chats. Kept forever, never overwritten | Your own summaries or opinions |
-| `20 Knowledge` | What the sources taught you: topic menus, maps, cluster notes, and small evergreen notes in `20 Knowledge/Ideas` (one idea per note) | Things to do |
+| `20 Knowledge` | What the sources taught you: topic menus, maps, cluster notes, and evergreen principles and opportunities in `20 Knowledge/Ideas` (one idea per note) | Committed project work |
 | `40 Projects` | Finite work with a clear "done means". Each project has a brief, a backlog and an append-only log | Ongoing duties |
 | `50 People and Organizations` | The CRM. Each person: contact details (email, phone, street address), birthday, location, stated personal preferences such as food, and history. Each organization: the company record that project briefs link to | Passwords, tokens, secrets or full account numbers. Guessed traits |
 | `60 Responsibilities and Areas` | PARA's Areas: ongoing duties with no end date, each with a standard and a review rhythm. Company folders live here too | Interests, topics, single tasks or temporary projects |
@@ -144,7 +144,7 @@ Ask these in order and stop at the first yes.
 5. **Part of work with a finish line?** That project's folder in `40 Projects`.
 6. **Part of something you keep up with and that has no end date** (health, family, money, a running business, your personal systems)? That responsibility in `60 Responsibilities and Areas`.
 7. **A principle or lesson that would still be true in five years?** A small note in `20 Knowledge/Ideas`, linked from a topic menu.
-8. **Something you might do** (an opportunity or experiment)? Record it where your framework keeps opportunities, and turn it into a project only with the owner's OK.
+8. **Something you might do** (an opportunity or experiment)? File it in `20 Knowledge/Ideas` alongside evergreen ideas, one per note. Link it from a relevant topic menu. Keep venture plans in the business incubator or company area. Turn an idea into a project only with the owner's OK.
 9. **About how the vault or the assistants work?** `99 System`.
 10. **Finished or no longer active?** `90 Archive`.
 
