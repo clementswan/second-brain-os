@@ -76,14 +76,14 @@ def sections(body: str):
     return out
 
 
-def classify(secs):
+def classify(secs, originals=()):
     res, stack = [], []
     for h, lvl, lines in secs:
         while stack and stack[-1][0] >= lvl:
             stack.pop()
         kind = None
         if h:
-            if any(h.startswith(x) for x in RAW_HEADINGS): kind = "raw"
+            if (lvl == 2 and h in originals) or any(h.startswith(x) for x in RAW_HEADINGS): kind = "raw"
             elif any(h.startswith(x) for x in EXEMPT_HEADINGS): kind = "exempt"
             elif LABEL_SYNTH.search(h): kind = "synth"
             elif LABEL_MEDIA.search(h): kind = "media"
@@ -209,7 +209,10 @@ def check_note(v: Vault, p: Path, coverage_fail: bool):
     else:
         corpus = "\n".join(v.load(q)[1] for q in linked)
     corpus_n, nums, ocr_n = norm(corpus), raw_numbers(corpus + "\n" + ocr), norm(ocr)
-    v2 = ntype == "idea" and fm.get("created", "") >= IDEA_V2_FROM
+    # A rewritten legacy idea keeps its creation date. Apply all modern checks
+    # when it has adopted the dedicated evidence section.
+    v2 = ntype == "idea" and (fm.get("created", "") >= IDEA_V2_FROM
+                              or any(h == "evidence" for _, h, _ in cls))
     ev_spans = []
     if v2:
         evsec = "\n".join(t for k, h, t in cls if h == "evidence")
