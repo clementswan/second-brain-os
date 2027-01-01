@@ -41,7 +41,7 @@ DECISIONS = {"skip_politics", "discard_candidate", "keep_as_source", "enrich_exi
 WIKI = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 
 
-MAX_IDEAS_PER_POST = 2  # 2026-12-14: about 1 to 2 real, transferable lessons per post
+# 2026-12-31: per-post idea cap removed (one idea per real, transferable lesson, as many as the source holds)
 PROCESS = re.compile(re.escape(OPERATOR) + r"'?s (synthesis|description)|\bocr\b|machine-read|\bcheck the\b|\bthe root\b|\bstage ?[12]\b|\bmanifest\b|"
                      r"\bthe (screenshot|post|thread|source|capture) (suggests|describes|says|shows)\b|\bevidence:|\bunverified\b|\bcapture[sd]?\b", re.I)
 STOP = set("a an the and or of to in for on with by from is are can may be it its your you their this that as at than more less not".split())
@@ -225,8 +225,6 @@ def apply(data: dict, manifest: dict, v: Vault, date: str):
         sids = list(dict.fromkeys(list(it.get("source_ids", [])) + [e.get("source_id") for e in it.get("evidence", []) if e.get("source_id")]))
         links = {x: src_link(x) for x in sids}
         if not links or None in links.values(): errs.append("source_ids missing or not a saved source")
-        first = sids[0] if sids else ""
-        if per_source.get(first, 0) >= MAX_IDEAS_PER_POST: errs.append(f"over the cap: at most {MAX_IDEAS_PER_POST} new ideas per post; merge or use idea_links")
         connects = [str(c) for c in it.get("connects_to", [])]
         bad = check_links(v, "\n".join(connects) + "\n" + str(it.get("body", "")))
         if bad: errs.append("unresolved links: " + "; ".join(bad[:5]))
@@ -245,15 +243,9 @@ def apply(data: dict, manifest: dict, v: Vault, date: str):
         fails = verify(v, [dest])
         if fails: v.restore([dest]); rep["failures"].append({"item": "idea: " + title, "checker": fails})
         else:
-            rep["ideas_new"].append(str(dest.relative_to(v.root))); per_source[first] = per_source.get(first, 0) + 1
+            rep["ideas_new"].append(str(dest.relative_to(v.root)))
             v.titles.append(title)
       return retry
-    per_source = {}  # the cap counts ideas already created today from the same post, across runs
-    for q in (v.root / "20 Knowledge/Ideas").glob("*.md"):
-        head = q.read_text(encoding="utf-8", errors="replace")[:4000].split("\n---", 1)[0]
-        if re.search(rf"^created:\s*{re.escape(date)}\s*$", head, re.M):
-            m = re.search(r"x-(\d{8,})\|", head)
-            if m: per_source["x:" + m.group(1)] = per_source.get("x:" + m.group(1), 0) + 1
     pending = data.get("new_ideas", [])
     for last in (False, False, True):
         pending = write_ideas(pending, last)
@@ -276,6 +268,9 @@ def apply(data: dict, manifest: dict, v: Vault, date: str):
             rep["sources"].append({"id": sid, "decision": "hold", "written": False, "why": why})
             rep["inventory_status"][pid] = "review: " + why; continue
         f, errs = norm_fields(s.get("fields") or {})
+        core_thesis = str(s.get("core_thesis", "")).strip()
+        if not core_thesis:
+            errs.append("core_thesis missing: state the author's main point in 1-2 sentences using their own framing")
         t = p.read_bytes().decode("utf-8")
         t = set_fields(t, f)
         m = re.search(r"^## Review Scores\s*\n(.*?)(?=^## )", t, re.M | re.S)
@@ -293,7 +288,7 @@ def apply(data: dict, manifest: dict, v: Vault, date: str):
             v.restore([p]); rep["failures"].append({"item": sid, "note": n["note"], "why": errs, "checker": fails})
             rep["inventory_status"][pid] = "review: Stage 2 failed the claim checker (Source saved as captured)"
         else:
-            rep["sources"].append({"id": sid, "decision": dec, "written": True, "note": n["note"]})
+            rep["sources"].append({"id": sid, "decision": dec, "written": True, "note": n["note"], "core_thesis": core_thesis})
             rep["inventory_status"][pid] = f"filed {date}" if dec != "discard_candidate" and dec != "hold" else ("review: discard candidate" if dec == "discard_candidate" else "review: " + str(s.get("reason", "held"))[:120])
     for it in data.get("idea_links", []):
         p = v.resolve(str(it.get("idea", ""))); l = src_link(it.get("source_id", ""))

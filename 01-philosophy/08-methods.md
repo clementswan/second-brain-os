@@ -51,3 +51,10 @@ The methods a personal vault combines, each with what it is, the problem it solv
 - **What to change from the textbook:** do not rely on an assistant's memory of a procedure. Encode each rule (thread queries, parent posts, OCR labels, the certainty gate, excluded categories) in the scripts and their tests.
 - **Weak spots to watch:** scripts that silently skip a failed fetch, and cleanup steps that remove items before review decisions are recorded.
 - **Capture hardening patterns:** fetch structured JSON endpoints first where available (such as Discourse topic `.json` URLs), treat CAPTCHA or bot-challenge pages as failed fetches rather than content and hold thin fetches instead of reviewing them as empty, retry local speech-to-text with voice-activity filtering disabled when transcript density is low and OCR end-card frames on short or teaser clips, and score quoted or replied-to posts as the primary substance on pointer bookmarks.
+
+## Idea extraction fidelity
+
+1. **State the author's core thesis first.** Before drafting any atomic idea from a source, write 1–2 sentences stating the author's main point in their own framing, keeping any named concept (for example, "the doorman's fallacy") and key qualifiers (such as the specific platform). Every idea must stay consistent with that thesis.
+2. **One idea per real lesson — no per-post cap.** Extract as many distinct, transferable lessons as a source truly holds, with no artificial cap per post and no quota to pad thin sources.
+3. **Keep usable example lists and roadmaps together.** When a source's value is a set of example prompts, steps, or a roadmap, keep the list together in the idea body with verbatim evidence rather than isolating one item.
+4. **Follow referenced threads to the end.** When a bookmarked post points to a quoted post, a nested quote, or a further-linked thread, capture that full thread in Stage 1 and extract the ideas from the underlying substance.

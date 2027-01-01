@@ -138,7 +138,7 @@ def collect_refs(root: dict, posts: dict, max_depth: int = 3):
         for r in post_refs(cur):
             t, i = r.get("type"), r.get("id")
             if t not in ("quoted", "replied_to") or not i or i in seen: continue
-            if cur is not root and (t != "replied_to" or d >= max_depth): continue
+            if d >= max_depth: continue
             seen.add(i)
             parent = posts.get(i)
             if parent and not any(parent.get(field) for field in ("text", "note_tweet", "note_post", "article", "attachments")):
@@ -273,8 +273,17 @@ def build_one(rid: str, run: Path, vault: Path, out: Path, captured: str, batch:
         flags.append("thread_not_queried")  # 2026-12-20: a post with replies always gets its author thread queried
     if not thread_known and re.search(r"\U0001f9f5|\b1/\d*\b|\bthread\b|\(\d+/\d+\)|\u2193", text, re.I):
         flags.append("thread_suspected_not_queried")
-    # every quoted / replied-to post (and the parent chain above a replied-to post), each with its author's own thread
+    # linked / article (loaded before ref_list so linked X posts also get their author threads chained and rendered)
+    linked = get(raw / f"{rid}.linked.json", []) or []
+    x_posts = linked_sources(linked, mediaidx, users)
+    # every quoted / replied-to / linked X post (and nested quotes/parents), each with its author's own thread
     ref_list = collect_refs(root, posts)
+    seen_ref_ids = {rid} | {i2 for _, i2, _ in ref_list}
+    for xp in x_posts:
+        if xp.get("id") and xp["id"] not in seen_ref_ids:
+            seen_ref_ids.add(xp["id"])
+            posts.setdefault(xp["id"], xp)
+            ref_list.append(("linked", xp["id"], xp))
     checked = checked_refs(ref_pages, ref_list)
     if any(unfinished(rid, get(raw / f"{rid}.thread.json", []) or [], ref_pages, ref_list)):
         flags.append("thread_incomplete")
@@ -287,9 +296,6 @@ def build_one(rid: str, run: Path, vault: Path, out: Path, captured: str, batch:
         if i2 not in checked: flags.append("ref_thread_not_queried")
     ref_posts = [qp for _t, _i, qp in ref_list if qp]
     ref_thread_posts = [p for lst in ref_threads.values() for p in lst]
-    # linked / article
-    linked = get(raw / f"{rid}.linked.json", []) or []
-    x_posts = linked_sources(linked, mediaidx, users)
     art, art_owner, art_author = root.get("article"), rid, author
     qid0 = refs.get("quoted")
     if not art and qid0 in posts and posts[qid0].get("article"):
@@ -470,7 +476,7 @@ def build_one(rid: str, run: Path, vault: Path, out: Path, captured: str, batch:
     quoted_parts = []
     direct = {r.get("id") for r in post_refs(root)}
     for rtype, rid2, qp in ref_list:
-        rlabel = ("Quoted post" if rtype == "quoted" else "Replied-to post" if rid2 in direct else "Parent post above the replied-to post")
+        rlabel = ("Quoted post" if rtype == "quoted" else "Linked post" if rtype == "linked" else "Replied-to post" if rid2 in direct else "Parent post above the replied-to post")
         if qp:
             diff = qp.get("author_id") != root.get("author_id")
             tag = f"DIFFERENT AUTHOR from the bookmarked post ({author})" if diff else "same author as the bookmarked post"
