@@ -13,9 +13,51 @@ RAW_HEADINGS = (
     "v3 resolved source", "v4 resolved source", "re-read from x",
     "backlog root capture", "direct x article extraction",
     "twitterapi.io enrichment", "twitterapi root and reference capture",
-    "x article material", "x article capture",
+    "x article capture",
     "automatic external source capture", "automatic author thread capture",
 )
+RESOLVED_SOURCE_HEADINGS = ("v3 resolved source", "v4 resolved source")
+CAPTURE_META_HEADINGS = (
+    "v3 resolved source", "v4 resolved source", "re-read from x",
+    "direct x article extraction", "twitterapi.io enrichment",
+    "twitterapi root and reference capture", "twitterapi.io article capture",
+    "automatic external source capture",
+)
+NON_RAW_CHILD_ALWAYS = re.compile(
+    r"^(?:ai|agent|model|bot|visual|video|image|media|gemini|" + re.escape(OPERATOR) + r"'?s)[- ]+"
+    r"(?:synth(?:esis)?|media|summary|summaries|description|descriptions|analysis|"
+    r"interpretation|notes?|overview|review|commentary|takeaways?|extraction|context|metadata)\b|"
+    r"\b(?:gemini\s+(?:media|visual|video|image)?\s*(?:description|analysis|summary|interpretation)|"
+    r"enrichment\s+caveat|media\s+on\s+the\s+post|retrieval\s+metadata)\b",
+    re.I,
+)
+NON_RAW_CHILD_SHORT = re.compile(
+    r"\b(?:synth(?:esis)?|media|gemini|summary|summaries|description|descriptions|"
+    r"analysis|interpretation|caveat|metadata)\b|^ai$",
+    re.I,
+)
+GEMINI_BLOCK_START = re.compile(
+    r"^\s*(?:\*\*|__)?(?:(?:visual|video|audio(?:/visual)?|media|image)\s+)?gemini(?:\s+[\d.]+\s+\w+)?\s+analysis(?:\*\*|__)?\s*:|"
+    r"^\s*(?:\*\*|__)?visual\s+analysis(?:\*\*|__)?\s*:",
+    re.I,
+)
+GEMINI_ONLY_METHOD = re.compile(r"retrieval method:\s*`?[^\n`]*gemini[^\n`]*analysis", re.I)
+RETRIEVAL_META_LINE = re.compile(
+    r"^\s*(?:-\s*)?(?:Kind|Source URL|Retrieval method|Retrieval|Retrieved|Provider|"
+    r"Referenced post|Quoted post|Author|Posted|Links in the post|"
+    r"YouTube search result|Paid X API reads|Captured|Run|Selected because|"
+    r"Article ID|Video|Transcript note|Method|Local note|URL|Source)\s*:|^\s*-\s*Read on \d{4}-\d{2}-\d{2}\b",
+    re.I,
+)
+
+
+def is_non_raw_child(heading: str) -> bool:
+    h = heading.strip()
+    if not h:
+        return False
+    if NON_RAW_CHILD_ALWAYS.search(h):
+        return True
+    return len(h.split()) <= 5 and bool(NON_RAW_CHILD_SHORT.search(h))
 EXEMPT_HEADINGS = ("source information", "relationships", "review scores", "knowledge links",
                    "supporting sources", "connects to", "extraction requirements", "questions for " + REVIEWER.lower(),
                    "learning update", "media references")
@@ -76,20 +118,70 @@ def sections(body: str):
     return out
 
 
+def _strip_leading_meta(lines):
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if not s or RETRIEVAL_META_LINE.match(lines[i]):
+            i += 1
+            continue
+        if i > 0 and lines[i].startswith(("  ", "\t")) and s.startswith("- "):
+            i += 1
+            continue
+        break
+    return lines[i:]
+
+
 def classify(secs, originals=()):
     res, stack = [], []
+    resolved_lvl = None
+    in_gemini = False
     for h, lvl, lines in secs:
         while stack and stack[-1][0] >= lvl:
             stack.pop()
+        if resolved_lvl is not None and lvl and lvl <= resolved_lvl:
+            resolved_lvl = None
+            in_gemini = False
+        parent_kind = stack[-1][1] if stack else None
         kind = None
         if h:
-            if (lvl == 2 and h in originals) or any(h.startswith(x) for x in RAW_HEADINGS): kind = "raw"
-            elif any(h.startswith(x) for x in EXEMPT_HEADINGS): kind = "exempt"
-            elif LABEL_SYNTH.search(h): kind = "synth"
-            elif LABEL_MEDIA.search(h): kind = "media"
-        if kind is None and stack: kind = stack[-1][1]
-        if h: stack.append((lvl, kind or "ai"))
-        res.append((kind or "ai", h, "\n".join(lines)))
+            if (lvl == 2 and h in originals) or any(h.startswith(x) for x in RAW_HEADINGS):
+                kind = "raw"
+            elif any(h.startswith(x) for x in EXEMPT_HEADINGS):
+                kind = "exempt"
+            elif LABEL_SYNTH.search(h):
+                kind = "synth"
+            elif LABEL_MEDIA.search(h):
+                kind = "media"
+            elif parent_kind == "raw" and is_non_raw_child(h):
+                kind = "ai"
+        if kind is None and stack:
+            kind = parent_kind
+        kind = kind or "ai"
+
+        out_lines = list(lines)
+        if h and any(h.startswith(x) for x in RESOLVED_SOURCE_HEADINGS):
+            resolved_lvl = lvl
+            in_gemini = bool(GEMINI_ONLY_METHOD.search("\n".join(out_lines)))
+            out_lines = _strip_leading_meta(out_lines)
+        elif h and any(h.startswith(x) for x in CAPTURE_META_HEADINGS):
+            out_lines = _strip_leading_meta(out_lines)
+
+        if resolved_lvl is not None:
+            if in_gemini:
+                kind = "ai"
+            elif kind == "raw":
+                for idx, ln in enumerate(out_lines):
+                    if GEMINI_BLOCK_START.match(ln):
+                        out_lines = out_lines[:idx]
+                        in_gemini = True
+                        break
+                if in_gemini and not any(ln.strip() for ln in out_lines):
+                    kind = "ai"
+
+        if h:
+            stack.append((lvl, kind))
+        res.append((kind, h, "\n".join(out_lines)))
     return res
 
 
@@ -109,7 +201,15 @@ class Vault:
         if p not in self.cache:
             t = p.read_text(encoding="utf-8-sig", errors="replace")
             fm, body = split_note(t)
-            self.cache[p] = (fm, body, classify(sections(body)))
+            originals = set()
+            if fm.get("type") == "source":
+                if fm.get("platform", "").lower() == "x":
+                    originals.update(("complete referenced x article", "twitterapi.io article capture", "preserved source text"))
+                elif fm.get("source_type") == "article":
+                    originals.add("preserved source text")
+            elif fm.get("type") == "social-media-source" and fm.get("platform") == "youtube":
+                originals.add("transcript")
+            self.cache[p] = (fm, body, classify(sections(body), originals))
         return self.cache[p]
 
     def linked(self, text: str):
@@ -127,13 +227,10 @@ class Vault:
     def raw_text(self, p: Path) -> str:
         fm, _, cls = self.load(p)
         raw = "\n".join(t for k, h, t in cls if k == "raw")
-        # Older non-X sources have dedicated article and transcript sections.
-        # Exclude retrieval metadata, summaries, review notes and image descriptions.
+        # Older YouTube sources keep timestamped transcript lines under Canonical YouTube Transcript.
         if fm.get("type") == "source" and p.relative_to(self.root).parts[0] == "10 Sources":
             for _, heading, text in cls:
-                if fm.get("source_type") == "article" and heading == "preserved source text":
-                    raw += "\n" + text
-                elif fm.get("source_type") == "youtube" and heading == "canonical youtube transcript":
+                if fm.get("source_type") == "youtube" and heading == "canonical youtube transcript":
                     raw += "\n" + "\n".join(line for line in text.splitlines()
                                             if re.match(r"^\[\d{2}:\d{2}:\d{2}\]", line))
         # Filed sources can keep the original in a same-name sibling. Do not
