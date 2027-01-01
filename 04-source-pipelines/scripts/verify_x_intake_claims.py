@@ -117,7 +117,21 @@ class Vault:
         return uniq
 
     def raw_text(self, p: Path) -> str:
-        return "\n".join(t for k, h, t in self.load(p)[2] if k == "raw")
+        fm, _, cls = self.load(p)
+        raw = "\n".join(t for k, h, t in cls if k == "raw")
+        # Filed sources can keep the original in a same-name sibling. Do not
+        # accept arbitrary paths, newsletter summaries or X image transcriptions.
+        sidecar = p.with_suffix(".raw-source.md")
+        if (fm.get("type") == "source" and fm.get("raw_source_artifact") == sidecar.name
+                and sidecar.is_file() and not sidecar.is_symlink()):
+            meta, body = split_note(sidecar.read_text(encoding="utf-8-sig"))
+            if fm.get("source_type") == "newsletter" and meta.get("type") == "source":
+                raw += "\n" + body.partition("\n---\n")[2]
+            elif meta.get("type") == "raw_source" and meta.get("source_note") == p.name:
+                for heading, level, lines in sections(body):
+                    if level == 2 and heading.startswith("article body (plain_text"):
+                        raw += "\n" + "\n".join(lines)
+        return raw
 
     def raw_split(self, p: Path):
         """(text, machine-read OCR text) of a source's raw sections."""
