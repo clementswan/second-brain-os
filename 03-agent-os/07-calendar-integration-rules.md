@@ -3,7 +3,7 @@ type: guide
 status: active
 share: shareable
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2027-01-01
 ---
 
 # Second Brain Calendar Integration Rules (Generic)
@@ -14,7 +14,7 @@ Rules for letting an assistant read and edit a calendar for its owner, kept narr
 
 - Read calendars and events.
 - Create and edit events.
-- It may not change calendar sharing or permissions, delete a calendar, or delete an event.
+- It may not change calendar sharing or permissions, delete a calendar, or delete an event, except to delete an uneditable event automatically added from email after creating its replacement, as described under "One source of truth for calendar events".
 
 Grant only the smallest permission scopes that cover those actions: event read and write, plus a read-only calendar list. Reject the broad calendar scope, any sharing or permission scope, and scopes for mail, files, contacts, documents or spreadsheets. If the assistant's platform offers a broad one-click authorization, do not use it for this connection.
 
@@ -42,6 +42,15 @@ Record each check as a dated line:
 - The one-time handoff key was destroyed.
 - The assistant's service reported healthy after restart.
 
+## One source of truth for calendar events
+
+This is a fleet-wide rule for every assistant that writes to the owner's calendars.
+
+- Personal and work calendars stay separate, but each event lives on exactly one calendar.
+- Assistants never create a duplicate of an existing event, including events automatically added from email (such as Gmail). They put notes and checklists on the existing event.
+- If an event was automatically added from email (such as Gmail), which cannot be edited, the assistant creates its own event and deletes the automatic one. This is the only exception to the rule against deleting events.
+- The dashboard flags possible duplicates.
+
 ## Write rules
 
 - Get the owner's confirmation immediately before an event is created or updated.
@@ -49,4 +58,4 @@ Record each check as a dated line:
 - Treat attendee changes as external communication and confirm them explicitly.
 - Do not change sharing, permissions, ownership or subscriptions.
 - Do not broaden the credential to mail, files, contacts, documents or spreadsheets.
-- Do not delete events or calendars through this integration.
+- Do not delete events or calendars through this integration. The only exception is deleting an uneditable event automatically added from email after creating its replacement, as described under "One source of truth for calendar events".
