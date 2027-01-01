@@ -48,7 +48,7 @@ This is a fleet-wide rule for every assistant that writes to the owner's calenda
 
 - Personal and work calendars stay separate, but each event lives on exactly one calendar.
 - Assistants never create a duplicate of an existing event, including events automatically added from email (such as Gmail). They put notes and checklists on the existing event.
-- If an event was automatically added from email (such as Gmail), which cannot be edited, the assistant creates its own event and deletes the automatic one. This is the only exception to the rule against deleting events.
+- If an assistant needs to add notes or a checklist to an event that was automatically added from email (such as Gmail), which cannot be edited, it creates its own event with those notes and deletes the automatic one. Automatic events that need no notes are left alone. This is the only exception to the rule against deleting events.
 - The dashboard flags possible duplicates.
 
 ## Write rules
