@@ -127,6 +127,15 @@ class Vault:
     def raw_text(self, p: Path) -> str:
         fm, _, cls = self.load(p)
         raw = "\n".join(t for k, h, t in cls if k == "raw")
+        # Older non-X sources have dedicated article and transcript sections.
+        # Exclude retrieval metadata, summaries, review notes and image descriptions.
+        if fm.get("type") == "source" and p.relative_to(self.root).parts[0] == "10 Sources":
+            for _, heading, text in cls:
+                if fm.get("source_type") == "article" and heading == "preserved source text":
+                    raw += "\n" + text
+                elif fm.get("source_type") == "youtube" and heading == "canonical youtube transcript":
+                    raw += "\n" + "\n".join(line for line in text.splitlines()
+                                            if re.match(r"^\[\d{2}:\d{2}:\d{2}\]", line))
         # Filed sources can keep the original in a same-name sibling. Do not
         # accept arbitrary paths, newsletter summaries or X image transcriptions.
         sidecar = p.with_suffix(".raw-source.md")
