@@ -6,8 +6,16 @@ from pathlib import Path
 
 from kit_config import OPERATOR, REVIEWER, VAULT
 
-RAW_HEADINGS = ("original source text", "author thread", "significant replies", "quoted material", "quoted post",
-                "linked source text", "media transcript", "user response")
+RAW_HEADINGS = (
+    "original source text", "author thread", "significant replies", "quoted material", "quoted post",
+    "quoted or referenced material", "quoted or reposted material",
+    "linked source text", "media transcript", "user response",
+    "v3 resolved source", "v4 resolved source", "re-read from x",
+    "backlog root capture", "direct x article extraction",
+    "twitterapi.io enrichment", "twitterapi root and reference capture",
+    "x article material", "x article capture",
+    "automatic external source capture", "automatic author thread capture",
+)
 EXEMPT_HEADINGS = ("source information", "relationships", "review scores", "knowledge links",
                    "supporting sources", "connects to", "extraction requirements", "questions for " + REVIEWER.lower(),
                    "learning update", "media references")
